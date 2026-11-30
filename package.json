@@ -1,6 +1,6 @@
 {
   "name": "product-os-public",
-  "version": "0.2.5",
+  "version": "0.2.8",
   "description": "A product workspace, source-backed context and local visual console",
   "license": "MIT",
   "engines": {

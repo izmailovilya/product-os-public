@@ -11,7 +11,7 @@ const path = require('path')
 const { execFile, spawn } = require('child_process')
 const { URL } = require('url')
 const { StateStore } = require('./state')
-const { attachFallback, buildSnapshot, hash, loadArena, moveFor, shellQuote, SKILL_META } = require('./model')
+const { safeReportPath, attachFallback, buildSnapshot, hash, loadArena, moveFor, shellQuote, SKILL_META } = require('./model')
 const { displayLabel } = require('./galaxy-model')
 
 const { MIME: ASSET_MIME, localReportLink } = require('./report-assets')
@@ -50,7 +50,7 @@ function runFile(file, args, options = {}) {
     }, (error, stdout, stderr) => {
       if (error) {
         const message = String(stderr || stdout || error.message).trim().slice(0, 1200)
-        const wrapped = new Error(message || "The command completed with an error.")
+        const wrapped = new Error(message || 'Команда завершилась с ошибкой.')
         wrapped.code = error.killed ? 'TIMEOUT' : (error.code || 'COMMAND_FAILED')
         reject(wrapped)
       } else resolve({ stdout, stderr })
@@ -99,7 +99,7 @@ class BbClient {
       this.projectId = process.env.BB_PROJECT_ID || null
     }
     if (!this.projectId) {
-      const error = new Error(`Workspace ${this.workspace} not associated with a project bb. Add it to bb and restart.`)
+      const error = new Error(`Воркспейс ${this.workspace} не привязан к проекту bb. Добавь его в bb и повтори запуск.`)
       error.code = 'BB_PROJECT_NOT_FOUND'
       throw error
     }
@@ -122,7 +122,7 @@ class BbClient {
 
   async launch(move) {
     if (!this.path) {
-      const error = new Error("bb was not found on this computer.")
+      const error = new Error('bb не найден на этом компьютере.')
       error.code = 'BB_NOT_FOUND'
       throw error
     }
@@ -135,7 +135,7 @@ class BbClient {
     const parsed = parseJsonOutput(result.stdout)
     const threadId = parsed?.id || parsed?.threadId || parsed?.thread?.id || parsed?.data?.id
     if (!threadId) {
-      const error = new Error("The agent was created, but the command did not return its identifier.")
+      const error = new Error('Агент создан, но команда не вернула его идентификатор.')
       error.code = 'INVALID_BB_RESPONSE'
       throw error
     }
@@ -147,12 +147,12 @@ class BbClient {
   }
 
   async open(threadId) {
-    if (!this.path) throw new Error("bb was not found on this computer.")
+    if (!this.path) throw new Error('bb не найден на этом компьютере.')
     await runFile(this.path, ['thread', 'open', threadId], { cwd: this.workspace, timeout: 5000 })
   }
 
   async stop(threadId) {
-    if (!this.path) throw new Error("bb was not found on this computer.")
+    if (!this.path) throw new Error('bb не найден на этом компьютере.')
     await runFile(this.path, ['thread', 'stop', threadId, '--json'], { cwd: this.workspace, timeout: 10000 })
     this.cache.at = 0
   }
@@ -167,7 +167,7 @@ class ClaudeClient {
   get available() { return Boolean(this.path) }
 
   async launch(move) {
-    if (!this.path) throw new Error("Claude Code not found. Copy the finished command and run it in the terminal.")
+    if (!this.path) throw new Error('Claude Code не найден. Скопируй готовую команду и запусти её в терминале.')
     const result = await runFile(this.path, ['--bg', '--name', move.title, move.prompt], { cwd: this.workspace, timeout: 10000 })
     const externalId = String(result.stdout || '').trim().split(/\s+/).pop() || `claude-${Date.now()}`
     return { externalId }
@@ -198,7 +198,7 @@ class GraphStore {
   readUnlocked() {
     let stat
     try { stat = fs.statSync(this.file) } catch {
-      return { graph: this.lastGood, status: { state: 'error', mtime: 0, message: "Research map file (research-graph.json) not found", recovery: "Run os setup - it will create a product map." } }
+      return { graph: this.lastGood, status: { state: 'error', mtime: 0, message: 'Файл карты исследования (research-graph.json) не найден', recovery: 'Запустите os setup — он создаст карту продукта.' } }
     }
     const source = fs.readFileSync(this.file, 'utf8')
     try {
@@ -215,11 +215,11 @@ class GraphStore {
       return {
         graph: this.lastGood,
         status: freshWrite
-          ? { state: 'saving', mtime: stat.mtimeMs, message: "The agent is updating the map - this usually takes a few seconds." }
+          ? { state: 'saving', mtime: stat.mtimeMs, message: 'Агент обновляет карту — обычно это занимает несколько секунд.' }
           : {
             state: 'error', mtime: stat.mtimeMs,
-            message: `Research map cannot be read${position ? `: string ${position.line}, column ${position.column}` : `: ${error.message}`}.`,
-            recovery: "Open research-graph.json, fix the JSON format error and refresh the page. Before this, the last read version is shown.",
+            message: `Карта исследования не читается${position ? `: строка ${position.line}, столбец ${position.column}` : `: ${error.message}`}.`,
+            recovery: 'Откройте research-graph.json, исправьте ошибку формата JSON и обновите страницу. До этого показана последняя читаемая версия.',
           },
       }
     }
@@ -280,10 +280,10 @@ function reportPage(markdown, title, documentPath, missing=false) {
   const isReport=documentPath?.startsWith('reports/')
   const publicReader=isPublicEdition(),publicMaterials=documentPath?.startsWith('sources/')||isReport
   const backHref=publicReader&&publicMaterials?'#materials':isReport?'#reports':'#product'
-  const backLabel=missing||publicReader?"Return to console":isReport?"Reports":"Product"
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><link rel="icon" href="data:"><link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="/ui-tokens.css"><link rel="stylesheet" href="/design-system.css"><link rel="stylesheet" href="/ui-components.css"><link rel="stylesheet" href="/report-reading.css"></head><body class="atlas-document"><main class="wrap"><nav aria-label="Return"><a class="back" href="/${backHref}" data-reader-back>← ${backLabel}</a></nav>${markdownBody(markdown, documentPath).replace(/<h2>([\s\S]*?)<\/h2>/,'<h1>$1</h1>')}${isReport&&!publicReader?`<p><a class="os-text-link" href="/#next?work-report=${encodeURIComponent(documentPath)}">Take the next step to work →</a></p>`:''}</main><script type="module" src="/report-reading.js"></script></body></html>`
+  const backLabel=missing||publicReader?'Вернуться в консоль':isReport?'Отчёты':'Продукт'
+  return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><link rel="icon" href="data:"><link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="/ui-tokens.css"><link rel="stylesheet" href="/design-system.css"><link rel="stylesheet" href="/ui-components.css"><link rel="stylesheet" href="/report-reading.css"></head><body class="atlas-document"><main class="wrap"><nav aria-label="Возврат"><a class="back" href="/${backHref}" data-reader-back>← ${backLabel}</a></nav>${markdownBody(markdown, documentPath).replace(/<h2>([\s\S]*?)<\/h2>/,'<h1>$1</h1>')}${isReport&&!publicReader?`<p><a class="os-text-link" href="/#reports?work-report=${encodeURIComponent(documentPath)}">Взять следующий шаг в работу →</a></p>`:''}</main><script type="module" src="/report-reading.js"></script></body></html>`
 }
-function missingDocumentPage(kind){return reportPage(`# ${kind} not found\n\nThe link may be outdated or the file has been moved.`,kind+" not found",null,true)}
+function missingDocumentPage(kind){return reportPage(`# ${kind} не найден\n\nВозможно, ссылка устарела или файл перенесён.`,kind+' не найден',null,true)}
 
 function sendJson(response, status, payload, request) {
   return sendContent(response,status,`${JSON.stringify(payload)}\n`,'application/json; charset=utf-8',{request:request||response.req})
@@ -304,22 +304,15 @@ function readBody(request) {
     const chunks = []
     request.on('data', chunk => {
       size += chunk.length
-      if (size > MAX_BODY) { reject(new Error("The request is too large.")); request.destroy(); return }
+      if (size > MAX_BODY) { reject(new Error('Слишком большой запрос.')); request.destroy(); return }
       chunks.push(chunk)
     })
     request.on('end', () => {
       try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {}) }
-      catch { reject(new Error("The request contains invalid JSON.")) }
+      catch { reject(new Error('Запрос содержит неверный JSON.')) }
     })
     request.on('error', reject)
   })
-}
-
-function safeReportPath(workspace, relative) {
-  if (!relative || !relative.endsWith('.md')) return null
-  const root = path.resolve(workspace, 'reports')
-  const absolute = path.resolve(workspace, relative)
-  return absolute.startsWith(`${root}${path.sep}`) && fs.existsSync(absolute) && fs.statSync(absolute).isFile() && fs.realpathSync(absolute).startsWith(`${fs.realpathSync(root)}${path.sep}`) ? absolute : null
 }
 
 function findMove(snapshot, moveId) {
@@ -339,21 +332,21 @@ function normalizeMove(body, snapshot, workspace, issued) {
   const id = body.moveId || body.move?.id
   const custom = issued.get(id)
   const source = findMove(snapshot, id) || (custom?.signature === snapshot.graphSignature ? custom.move : null)
-  if (!source?.prompt?.trim()) throw Object.assign(new Error("The task was not found or is out of date. Refresh the page and select it again."), { status: 409 })
-  if (snapshot.todo.some(item => item.id === id && item.status === 'blocked')) throw Object.assign(new Error("Clarify the task plan before running."), { status: 409 })
-  if (source.action === 'open') throw Object.assign(new Error("This move requires a response in the agent's existing job."), { status: 409 })
+  if (!source?.prompt?.trim()) throw Object.assign(new Error('Задача не найдена или устарела. Обновите страницу и выберите её снова.'), { status: 409 })
+  if (snapshot.todo.some(item => item.id === id && item.status === 'blocked')) throw Object.assign(new Error('Уточните план задачи перед запуском.'), { status: 409 })
+  if (source.action === 'open') throw Object.assign(new Error('Этот ход требует ответа в существующей работе агента.'), { status: 409 })
   if (snapshot.graphStatus.state !== 'saved') throw Object.assign(new Error(snapshot.graphStatus.state === 'saving'
-    ? "The exploration map is being updated. Wait a few seconds and repeat the action."
-    : [snapshot.graphStatus.message || "The exploration map cannot be read.", snapshot.graphStatus.recovery].filter(Boolean).map(text => /[.!?]$/.test(text) ? text : text + '.').join(' ')), { status: 409 })
+    ? 'Карта исследования обновляется. Подождите несколько секунд и повторите действие.'
+    : [snapshot.graphStatus.message || 'Карта исследования не читается.', snapshot.graphStatus.recovery].filter(Boolean).map(text => /[.!?]$/.test(text) ? text : text + '.').join(' ')), { status: 409 })
   const node = snapshot.graph.nodes.find(item => item.id === source.node?.id)
-  if (!node || node.status === 'dropped' || node.data?.retired) throw Object.assign(new Error("The target node is no longer active."), { status: 409 })
-  if (source.skill === 'nmt-analyze-interviews') { source.skill = 'product-interviews'; source.prompt = "Product OS: use product-interviews instead of the previous handler.\n" + source.prompt.replaceAll('nmt-analyze-interviews', 'product-interviews') }
+  if (!node || node.status === 'dropped' || node.data?.retired) throw Object.assign(new Error('Целевой узел больше не активен.'), { status: 409 })
+  if (source.skill === 'nmt-analyze-interviews') { source.skill = 'product-interviews'; source.prompt = 'Product OS: используем product-interviews вместо прежнего обработчика.\n' + source.prompt.replaceAll('nmt-analyze-interviews', 'product-interviews') }
   if (source.skill === 'product-hq') {
     source.skill = source.kind === 'hq' ? 'product-status' : source.kind === 'ingest' || source.kind === 'reconsider' ? 'product-context' : 'custom'
-    source.prompt = source.skill === 'custom' ? source.prompt.replace(/Запусти \/product-hq[^\n]*/, "Complete the assigned task using the available tools.") : source.prompt.replaceAll('/product-hq', `/${source.skill}`)
+    source.prompt = source.skill === 'custom' ? source.prompt.replace(/Запусти \/product-hq[^\n]*/, 'Выполни порученную задачу доступными инструментами.') : source.prompt.replaceAll('/product-hq', `/${source.skill}`)
   }
-  if(body.context!==undefined && (typeof body.context!=='string'||body.context.length>10000))throw Object.assign(new Error("The qualification must be text of up to 10,000 characters."),{status:400})
-  const prompt=source.prompt+(body.context?.trim()?"\n\nUser clarification:\n"+body.context.trim():'')
+  if(body.context!==undefined && (typeof body.context!=='string'||body.context.length>10000))throw Object.assign(new Error('Уточнение должно быть текстом до 10 000 символов.'),{status:400})
+  const prompt=source.prompt+(body.context?.trim()?'\n\nУточнение пользователя:\n'+body.context.trim():'')
   return attachFallback({ ...source, prompt, node: { id: node.id, label: node.label, type: node.type } }, workspace)
 }
 
@@ -367,21 +360,23 @@ function authorizeRequest(request, token, allowedOrigins = []) {
   const port = request.socket.localPort
   const local = [`127.0.0.1:${port}`, `localhost:${port}`, `[::1]:${port}`]
   const allowed = new Set([...local.map(h => `http://${h}`), ...allowedOrigins])
-  if (!local.includes(host) && !allowedOrigins.some(origin => new URL(origin).host === host)) return "Unsupported Host."
+  if (!local.includes(host) && !allowedOrigins.some(origin => new URL(origin).host === host)) return 'Неподдерживаемый Host.'
   const origin = request.headers.origin
-  if ((origin && !allowed.has(origin)) || request.headers['sec-fetch-site'] === 'cross-site') return "The request from another site was rejected."
+  if ((origin && !allowed.has(origin)) || request.headers['sec-fetch-site'] === 'cross-site') return 'Запрос с другого сайта отклонён.'
   if (!['GET', 'HEAD'].includes(request.method)) {
-    if (request.headers['x-product-os-token'] !== token) return "Current console token required."
-    if (request.method !== 'DELETE' && !/^application\/json(?:;|$)/i.test(request.headers['content-type'] || '')) return "Need application/json."
+    if (request.headers['x-product-os-token'] !== token) return 'Нужен токен текущей консоли.'
+    if (request.method !== 'DELETE' && !/^application\/json(?:;|$)/i.test(request.headers['content-type'] || '')) return 'Нужен application/json.'
   }
   return null
 }
 
 async function createConsoleServer(options) {
   const workspace = path.resolve(options.workspace)
+  const behaviorReader = require('./user-behavior').createBehaviorReader(workspace)
   const repoRoot = path.resolve(options.repoRoot || path.join(__dirname, '..', '..'))
   const staticRoot = path.join(__dirname, 'public')
   const publicEdition = isPublicEdition(repoRoot)
+  const staticFile = publicEdition ? require('./public-language').publicStaticLanguage(staticRoot, options.language) : file => file
   const store = new StateStore(workspace)
   const graphStore = new GraphStore(workspace)
   const bb = new BbClient(workspace, options)
@@ -389,7 +384,7 @@ async function createConsoleServer(options) {
   const token = randomBytes(32).toString('hex')
   const issued = new Map()
   const issue = (move, snap) => {
-    if (publicEdition && !PUBLIC_SKILLS.includes(move.skill)) throw new Error("This skill is not included in Product OS Public.")
+    if (publicEdition && !PUBLIC_SKILLS.includes(move.skill)) throw new Error('Этот навык не входит в Product OS Public.')
     if (issued.size > 500) issued.delete(issued.keys().next().value)
     issued.set(move.id, { move, signature: snap.graphSignature }); return move
   }
@@ -404,6 +399,8 @@ async function createConsoleServer(options) {
     } finally { tx.close() }
   }
 
+  const lightweightViews = ['identity','library','jobs','product']
+  const atlasViews = [...lightweightViews,'segments','reports','skills','competitors','communications','context']
   const snapshotProjector=require('./snapshot-projector').createSnapshotProjector()
   const snapshot = async (scope = '', timings = {}, view = '') => {
     let phase = performance.now()
@@ -412,8 +409,8 @@ async function createConsoleServer(options) {
     ensureMoveIds(workspace)
     const { graph, status, research, researchData } = graphStore.read()
     timings.read = performance.now() - phase; phase = performance.now()
-    const scoped = ['identity','library','jobs'].includes(view)
-    const threads = scoped ? [] : await bb.list()
+    const scoped = lightweightViews.includes(view)
+    const threads = !view || view === 'skills' ? await bb.list() : []
     timings.agents = performance.now() - phase; phase = performance.now()
     const input = {
       workspace, repoRoot, graph, graphStatus: status, state: store.get(), threads,
@@ -435,29 +432,29 @@ async function createConsoleServer(options) {
       const forbidden = authorizeRequest(request, token, options.allowedOrigins || envAllowedOrigins())
       if (forbidden) return sendJson(response, 403, { error: forbidden })
       if (publicEdition) {
-        if (url.pathname === '/api/research-briefs') return request.method === 'GET'
-          ? sendJson(response, 200, { briefs: [], modules: [], capabilities: { bb: false, claude: false } })
-          : sendJson(response, 404, { error: "Launching research is not included in Product OS Public." })
-        if (url.pathname.startsWith('/api/chrome/') || url.pathname === '/chrome-extension.zip') return sendJson(response, 404, { error: "The tool is not included in Product OS Public." })
+        if (request.method !== 'GET' && ['/api/research-briefs','/api/communications','/api/atlas-roadmap'].includes(url.pathname)) return sendJson(response, 404, {error:'Unavailable in Public'})
+        if (url.pathname.startsWith('/api/chrome/') || url.pathname === '/chrome-extension.zip') return sendJson(response, 404, { error: 'Инструмент не входит в Product OS Public.' })
       }
       if (url.pathname === '/api/research-briefs') {
-        const briefs=require('../research-brief/store'), service=require('../research-brief/service')
         if(request.method==='GET') {
+          const briefs = require('../research-brief/reader')
           let saved=url.searchParams.get('id')?[briefs.read(workspace,url.searchParams.get('id'))].filter(Boolean):briefs.read(workspace)
           if(url.searchParams.get('view')==='reading') {
             const {graph,status}=graphStore.read()
-            if(status.state!=='saved') return sendJson(response,503,{error:"Research map not available; current clarifications have not been loaded."})
+            if(status.state!=='saved') return sendJson(response,503,{error:'Карта исследования недоступна; актуальные уточнения не загружены.'})
             saved=saved.map(brief=>require('../research-brief/reading-review').projectBriefReading(workspace,brief,graph))
           }
-          return sendJson(response,200,{briefs:saved,modules:service.modules,capabilities:{bb:bb.available,claude:claude.available}})
+          const modules = publicEdition ? require('../research-brief/module-labels.json') : require('../research-brief/service').modules
+          return sendJson(response,200,{briefs:saved,modules,capabilities:{bb:!publicEdition && bb.available,claude:!publicEdition && claude.available}})
         }
         if(request.method==='POST'){
           const body=await readBody(request)
+          const service = require('../research-brief/service')
           if(body.action==='create') return sendJson(response,201,{brief:service.create(workspace,body)})
           if(body.action==='save') return sendJson(response,200,{brief:service.operation(workspace,{action:'save',id:body.id,expectedRevision:body.expectedRevision,patch:body.patch})})
           if(body.action==='launch'){
             const provider=body.provider==='claude'?'claude':'bb'
-            if(!(provider==='bb'?bb:claude).available) return sendJson(response,409,{error:"Agent unavailable. Brief saved; launch has not started."})
+            if(!(provider==='bb'?bb:claude).available) return sendJson(response,409,{error:'Агент недоступен. Бриф сохранён; запуск не начат.'})
             const launchToken=randomUUID()
             const brief=service.start(workspace,{id:body.id,expectedRevision:body.expectedRevision,kind:body.kind||'modules',itemIds:body.itemIds||[],idempotencyKey:body.idempotencyKey,refresh:body.refresh===true,launchToken})
             const run=brief.runs.find(r=>r.idempotencyKey===body.idempotencyKey)
@@ -474,9 +471,31 @@ async function createConsoleServer(options) {
               return sendJson(response,202,{brief:saved,error:error.message})
             }
           }
-          return sendJson(response,400,{error:"Unknown brief action"})
+          return sendJson(response,400,{error:'Неизвестное действие брифа'})
         }
       }
+      if (request.method === 'GET' && url.pathname === '/api/user-behavior') return sendJson(response, 200, await behaviorReader(url.searchParams.get('week')), request)
+      if (request.method === 'GET' && url.pathname === '/api/behavior-session') {
+        const port = request.socket.localPort
+        const local = ['127.0.0.1','::1','::ffff:127.0.0.1'].includes(request.socket.remoteAddress) &&
+          ['localhost:'+port,'127.0.0.1:'+port,'[::1]:'+port].includes(request.headers.host) &&
+          !Object.keys(request.headers).some(name=>name==='forwarded' || name.startsWith('x-forwarded-'))
+        const item = local && require('./user-behavior').readSession(workspace,
+          url.searchParams.get('week'), url.searchParams.get('question'), url.searchParams.get('session'))
+        response.writeHead(item ? 200 : 404, {'content-type':'application/json; charset=utf-8','cache-control':'private, no-store','x-content-type-options':'nosniff'})
+        return response.end(JSON.stringify(item || {error:'Полная история недоступна.'}))
+      }
+      if (url.pathname === '/api/atlas-roadmap') {
+        const roadmap = require('./atlas-roadmap')
+        if (request.method === 'GET') return sendJson(response, 200, roadmap.read(workspace), request)
+        if (request.method === 'POST') {
+          const input = await readBody(request)
+          return sendJson(response, 200, roadmap.saveCard(workspace, input, input.origin === 'graph' ? graphStore.read().graph : null))
+        }
+      }
+      if(request.method==='GET'&&url.pathname==='/api/search-optimization')return sendJson(response,200,require('./search-optimization').read(workspace),request)
+      if(request.method==='GET'&&url.pathname==='/api/attribution-map')return sendJson(response,200,require('./attribution-map').read(workspace),request)
+      if(request.method==='GET'&&url.pathname==='/api/hypotheses'){const {graph,status}=graphStore.read();if(status.state!=='saved')return sendJson(response,503,{error:'Карта исследования недоступна. Повторите загрузку.'});return sendJson(response,200,require('../hypothesis-map').hypothesisMapView(graph,Object.fromEntries(url.searchParams)))}
       if(request.method==='GET'&&url.pathname==='/api/segment-model')return sendJson(response,200,require('../research/store').snapshot(workspace,Object.fromEntries(url.searchParams),(_data,graph)=>require('../segment-model').segmentModelView(graph,Object.fromEntries(url.searchParams))))
       if(request.method==='POST'&&url.pathname==='/api/parameter-views')return sendJson(response,200,require('./parameter-views').save(workspace,await readBody(request)))
       if (request.method === 'GET' && url.pathname === '/api/segment-analysis') return sendJson(response,200,require('../research/store').snapshot(workspace,Object.fromEntries(url.searchParams),(data,graph)=>require('../research/segment-analysis').summarize(data,graph,Object.fromEntries(url.searchParams))))
@@ -496,7 +515,7 @@ async function createConsoleServer(options) {
         const graph=graphStore.read().graph,identity=require('./product-identity'),params=Object.fromEntries(url.searchParams)
         if(url.pathname.endsWith('/file')){
           const file=identity.identityFile(workspace,graph,params)
-          if(!file)return sendText(response,404,"The identity file is not available.",'text/plain; charset=utf-8')
+          if(!file)return sendText(response,404,'Файл айдентики недоступен.','text/plain; charset=utf-8')
           response.setHeader('X-Content-Type-Options','nosniff')
           response.setHeader('Content-Security-Policy',"default-src 'none'; sandbox")
           if(params.download==='1'||!file.mime)response.setHeader('Content-Disposition',"attachment; filename*=UTF-8''"+encodeURIComponent(file.name))
@@ -504,19 +523,52 @@ async function createConsoleServer(options) {
         }
         return sendJson(response,200,identity.loadIdentity(workspace,graph,params.productId,params.profile))
       }
+      if (request.method === 'GET' && ['/api/product-elements','/api/product-elements/image'].includes(url.pathname)) {
+        const graph=graphStore.read().graph, elements=require('./product-elements'),params=Object.fromEntries(url.searchParams)
+        if (url.pathname.endsWith('/image')) {
+          const image=elements.elementImage(workspace,graph,params)
+          if (!image) return sendText(response,404,'Изображение недоступно.','text/plain; charset=utf-8')
+          response.setHeader('X-Content-Type-Options','nosniff')
+          response.setHeader('Content-Security-Policy',"default-src 'none'; sandbox")
+          return sendBuffer(response,200,image.buffer,image.mime)
+        }
+        return sendJson(response,200,elements.loadElements(workspace,graph,params.productId))
+      }
+      if (request.method === 'GET' && ['/api/product-jobs','/api/product-jobs/image'].includes(url.pathname)) {
+        const {readJobs, screenImage} = require('./product-jobs')
+        const params = Object.fromEntries(url.searchParams)
+        const result = readJobs(workspace, graphStore, params.productId)
+        if (!url.pathname.endsWith('/image')) return sendJson(response,200,result,request)
+        const image = screenImage(workspace,result.map,params)
+        if (!image) return sendText(response,404,'Кадр этой версии недоступен.','text/plain; charset=utf-8')
+        response.setHeader('X-Content-Type-Options','nosniff')
+        return sendBuffer(response,200,image.buffer,image.mime)
+      }
       if (request.method === 'GET' && ['/api/product-references','/api/product-references/image'].includes(url.pathname)) {
         const graph = graphStore.read().graph, references = require('./product-references')
         const params = Object.fromEntries(url.searchParams)
         if (url.pathname.endsWith('/image')) {
           const image = references.libraryImage(workspace,graph,params)
-          if (!image) return sendText(response,404,"Image not available.",'text/plain; charset=utf-8')
+          if (!image) return sendText(response,404,'Изображение недоступно.','text/plain; charset=utf-8')
           response.setHeader('X-Content-Type-Options','nosniff')
           response.setHeader('Content-Security-Policy',"default-src 'none'; sandbox")
           return sendBuffer(response,200,image.buffer,image.mime)
         }
         return sendJson(response,200,references.loadLibrary(workspace,graph,params.productId,params.library))
       }
-      if (request.method === 'GET' && url.pathname === '/api/snapshot') {const timings={},view=url.searchParams.get('view');const snap=await snapshot(url.searchParams.get('scope') || '',timings,['identity','library','jobs'].includes(view) ? view : '');response.setHeader('Server-Timing',Object.entries(timings).map(([name,ms])=>`${name};dur=${ms.toFixed(1)}`).join(', '));return sendJson(response,200,snap,request)}
+      if (request.method === 'GET' && url.pathname === '/api/snapshot') {const timings={},view=url.searchParams.get('view');const snap=await snapshot(url.searchParams.get('scope') || '',timings,atlasViews.includes(view) ? view : '');response.setHeader('Server-Timing',Object.entries(timings).map(([name,ms])=>`${name};dur=${ms.toFixed(1)}`).join(', '));return sendJson(response,200,snap,request)}
+
+      if (request.method === 'POST' && url.pathname === '/api/communications') {
+        const body = await readBody(request)
+        if (!Number.isInteger(body.expectedRevision) || body.expectedRevision < 0) return sendJson(response, 400, { error: 'Нужна текущая revision графа.' })
+        const tx = new GraphTransaction(workspace, { expectedRevision: body.expectedRevision, source: 'communications:manual', strict: true })
+        try {
+          const node = require('../graph/communications').communication(tx, body)
+          const result = tx.commit()
+          return sendJson(response, 200, { ok: true, id: node.id, revision: result.graph.revision })
+        } catch (error) { error.status ||= error.code === 'REVISION_CONFLICT' ? 409 : 400; throw error }
+        finally { tx.close() }
+      }
 
       if (request.method === 'POST' && url.pathname === '/api/move') {
         const body = await readBody(request)
@@ -526,14 +578,29 @@ async function createConsoleServer(options) {
         if (redirected) body.skill = 'product-interviews'
         if (body.skill === 'product-hq') body.skill = body.materialId || body.report ? 'product-context' : 'product-status'
         const skill = snap.skills.find(item => item.slug === body.skill)
-        if (!node || !skill) return sendJson(response, 404, { error: "Node or skill not found." })
-        if (skill.targetTypes && !skill.targetTypes.includes(node.type)) return sendJson(response, 400, { error: "This skill does not work with the selected node type." })
+        if (!node || !skill) return sendJson(response, 404, { error: 'Узел или скилл не найден.' })
+        if (skill.targetTypes && !skill.targetTypes.includes(node.type)) return sendJson(response, 400, { error: 'Этот скилл не работает с выбранным типом узла.' })
         const base = moveFor('custom', node, workspace, { id: `skill:${skill.slug}:${node.id}`, skill: skill.slug, title: skill.title, objective: skill.title, output: skill.output })
-        if (redirected) base.prompt = "The old nmt-analyze-interviews handler has been replaced with product-interviews. " + base.prompt
+        if (redirected) base.prompt = 'Старый обработчик nmt-analyze-interviews заменён на product-interviews. ' + base.prompt
         base.skill = skill.slug
         base.duration = skill.duration
         base.minutes = skill.minutes
-        base.prompt += `\nSkill instructions: ${path.join(repoRoot, 'skills', skill.slug, 'SKILL.md')}. Read this file before doing work.`
+        base.prompt += `\nИнструкции скилла: ${path.join(repoRoot, 'skills', skill.slug, 'SKILL.md')}. Прочитай этот файл перед выполнением работы.`
+        if (body.materialId) {
+          if (body.skill !== 'product-content') return sendJson(response, 400, { error: 'Подготовка материала использует product-content.' })
+          const comm = require('./communications')
+          const context = comm.materialPrompt(snap.communications, body.materialId, repoRoot)
+          base.id = `communication:${body.materialId}:${hash(context)}`
+          base.prompt += context
+          base.output = 'Черновик материала в центре связи; документ и история в Отчётах'
+          base.receiptNodeId = body.materialId
+        }
+        if (body.communicationTask) {
+          const task = require('./communications').communicationTaskPrompt(snap.communications, body.communicationTask, body.skill)
+          base.prompt += task
+          base.id = `communication-task:${node.id}:${hash(task)}`
+          base.output = body.communicationTask.kind === 'job-graph' ? 'Вариант графа работ до Core Job с контактами и каналами' : body.communicationTask.kind === 'rubrics' ? 'Рубрики канала в интерфейсе' : 'Материал в интерфейсе коммуникаций'
+        }
         return sendJson(response, 200, issue(attachFallback(base, workspace), snap))
       }
 
@@ -542,8 +609,8 @@ async function createConsoleServer(options) {
         const snap = await snapshot()
         const file = safeReportPath(workspace, body.path)
         const node = snap.graph.nodes.find(item => item.id === body.nodeId) || snap.graph.nodes.find(item => item.id === snap.graph.productId)
-        if (!file || !node) return sendJson(response, 404, { error: "Report or node not found." })
-        if (snap.reports.find(report => report.path === body.path)?.integrated) return sendJson(response, 409, { error: "The findings of this report are already associated with the map. Open the report or sources in the dossier." })
+        if (!file || !node) return sendJson(response, 404, { error: 'Отчёт или узел не найден.' })
+        if (snap.reports.find(report => report.path === body.path)?.integrated) return sendJson(response, 409, { error: 'Выводы этого отчёта уже связаны с картой. Откройте отчёт или источники в досье.' })
         const move = moveFor('ingest', node, workspace, { id: `ingest:${hash(body.path)}`, report: body.path })
         return sendJson(response, 200, issue(attachFallback(move, workspace), snap))
       }
@@ -551,23 +618,24 @@ async function createConsoleServer(options) {
       if (request.method === 'POST' && ['/api/launch', '/api/launch-claude'].includes(url.pathname)) {
         const body = await readBody(request)
         const provider = url.pathname === '/api/launch' ? 'bb' : 'claude'
-        if (typeof body.idempotencyKey !== 'string' || !/^[a-z0-9-]{16,100}$/i.test(body.idempotencyKey)) return sendJson(response, 400, { error: "Need idempotencyKey to start." })
+        if (typeof body.idempotencyKey !== 'string' || !/^[a-z0-9-]{16,100}$/i.test(body.idempotencyKey)) return sendJson(response, 400, { error: 'Нужен idempotencyKey запуска.' })
         const snap = await snapshot()
         const move = normalizeMove(body, snap, workspace, issued)
+        if (publicEdition && !PUBLIC_SKILLS.includes(move.skill)) return sendJson(response, 403, {error:'Skill unavailable in Public'})
         let previous, launch
         store.update(state => {
           previous = state.launches.find(row => row.idempotencyKey === body.idempotencyKey) || state.launches.find(row => row.moveId===move.id && row.provider===provider && row.requestPrompt===move.prompt && !row.statusOverride && (['pending','unknown'].includes(row.launchState)||snap.todo.some(item=>item.launchId===row.id && ['running','waiting','unknown'].includes(item.status))))
           if (previous) return
           const requestPrompt=move.prompt
           const runId = `run-${randomUUID()}`
-          if (move.skill === 'product-status') move.prompt += `\nLaunch ID: ${runId}. Save only the service result with the command status-receipt: runId=${runId}, nodeId=${move.receiptNodeId || move.node.id}, outcome=completed or failed, summary=actual total. Do not change the graph, passport, plan and reports..`
-          else move.prompt += `\nLaunch ID: ${runId}. At the end, write down the result via graph-write: operation receipt, runId=${runId}, nodeId=${move.receiptNodeId || move.node.id}, skill=${move.skill}, outcome=completed or failed, report=path to an existing report in reports/ or summary=specific result. The report from another run cannot be used. Make all changes to the graph using graph-write.`
-          if (move.skill === 'product-design') move.prompt += `\nFor outcome=completed save full result workflow s runKey and referenceHandoff, prepare closure manifest s runId=${runId}, nodeId=${move.receiptNodeId || move.node.id}, skill=product-design and pass it to receipt storage:{workflow:{path,sha256},closure:{path,sha256}}. Graph-write it will check the actual stage files and repeat storage/final gates and will clean up before writing completed. Don't call close in advance and do not delete intermediate results before this entry. Without verifiable pins completion rejected. outcome=failed saves working files.`
+          if (move.skill === 'product-status') move.prompt += `\nИдентификатор запуска: ${runId}. Сохрани только служебный итог командой status-receipt: runId=${runId}, nodeId=${move.receiptNodeId || move.node.id}, outcome=completed или failed, summary=фактический итог. Граф, паспорт, план и отчёты не изменяй.`
+          else move.prompt += `\nИдентификатор запуска: ${runId}. В конце запиши результат через graph-write: операция receipt, runId=${runId}, nodeId=${move.receiptNodeId || move.node.id}, skill=${move.skill}, outcome=completed или failed, report=путь к существующему отчёту в reports/ или summary=конкретный итог. Отчёт другого запуска использовать нельзя. Все изменения графа выполняй через graph-write.`
+          if (move.skill === 'product-design') move.prompt += `\nДля outcome=completed сохрани полный результат workflow с runKey и referenceHandoff, подготовь closure manifest с runId=${runId}, nodeId=${move.receiptNodeId || move.node.id}, skill=product-design и передай в receipt storage:{workflow:{path,sha256},closure:{path,sha256}}. Graph-write сам проверит реальные файлы этапов, повторит storage/final gates и выполнит очистку перед записью completed. Не вызывай close заранее и не удаляй промежуточные результаты до этой записи. Без проверяемых pins завершение отклоняется. outcome=failed сохраняет рабочие файлы.`
           launch = { requestPrompt, context: body.context||'', id: runId, runId, idempotencyKey: body.idempotencyKey, moveId: move.id, provider, startedAt: Date.now(), move, prompt: move.prompt, launchState: 'pending' }
           state.launches.push(launch)
         })
         if (previous) {
-          if (previous.moveId !== move.id || previous.provider !== provider || (previous.context||'') !== (body.context||'')) return sendJson(response, 409, { error: "This request has already been used with other parameters. Review existing work in What's Next before starting a new one." })
+          if (previous.moveId !== move.id || previous.provider !== provider || (previous.context||'') !== (body.context||'')) return sendJson(response, 409, { error: 'Этот запрос уже использован с другими параметрами. Проверьте существующую работу в разделе «Задачи агентам» перед новым запуском.' })
           return sendJson(response, previous.launchState === 'pending' || previous.launchState === 'unknown' ? 202 : 200, { ok: true, launch: previous, replayed: true })
         }
         try {
@@ -579,14 +647,14 @@ async function createConsoleServer(options) {
           // same request must never start a second agent.
           const definite = ['BB_NOT_FOUND', 'BB_PROJECT_NOT_FOUND', 'ENOENT'].includes(error.code)
           store.update(state => { const row = state.launches.find(r => r.id === launch.id); Object.assign(row, { launchState: definite ? 'failed' : 'unknown', error: error.message }); launch = row })
-          return sendJson(response, 202, { ok: false, launch, warning: "Check the status of an existing run before retrying." })
+          return sendJson(response, 202, { ok: false, launch, warning: 'Проверьте статус существующего запуска перед повтором.' })
         }
       }
 
       if (request.method === 'POST' && url.pathname === '/api/open') {
         const body = await readBody(request)
         const launch = store.get().launches.find(item => item.threadId === body.threadId)
-        if (!launch || launch.provider === 'claude') return sendJson(response, 404, { error: "Agent job not found in bb." })
+        if (!launch || launch.provider === 'claude') return sendJson(response, 404, { error: 'Работа агента не найдена в bb.' })
         await bb.open(body.threadId)
         return sendJson(response, 200, { ok: true })
       }
@@ -594,7 +662,7 @@ async function createConsoleServer(options) {
       if (request.method === 'POST' && url.pathname === '/api/stop') {
         const body = await readBody(request)
         const launch = store.get().launches.find(item => item.threadId === body.threadId)
-        if (!launch || launch.provider === 'claude') return sendJson(response, 404, { error: "This job cannot be stopped from the console." })
+        if (!launch || launch.provider === 'claude') return sendJson(response, 404, { error: 'Эту работу нельзя остановить из консоли.' })
         await bb.stop(body.threadId)
         store.update(state => { const item = state.launches.find(row => row.threadId === body.threadId); if (item) item.statusOverride = 'stopped' })
         return sendJson(response, 200, { ok: true })
@@ -609,7 +677,7 @@ async function createConsoleServer(options) {
         const body = await readBody(request)
         const snap = await snapshot()
         const suggestion = snap.suggestions.find(item => item.id === body.suggestionId)
-        if (body.action !== 'undo' && !suggestion) return sendJson(response, 404, { error: "The offer has already been dismantled or is out of date." })
+        if (body.action !== 'undo' && !suggestion) return sendJson(response, 404, { error: 'Предложение уже разобрано или устарело.' })
         if (body.action === 'accept') {
           if (suggestion.action === 'open') {
             await bb.open(suggestion.threadId)
@@ -631,7 +699,7 @@ async function createConsoleServer(options) {
             delete state.deck.deferred[suggestion.id]
           } else if (body.action === 'later') state.deck.deferred[suggestion.id] = { fingerprint: suggestion.fingerprint, at: Date.now() }
           else if (body.action === 'undo') delete state.deck.rejected[body.suggestionId]
-          else throw new Error("Unknown offer action.")
+          else throw new Error('Неизвестное действие с предложением.')
         })
         return sendJson(response, 200, { ok: true })
       }
@@ -640,26 +708,26 @@ async function createConsoleServer(options) {
         const body = await readBody(request)
         const task = loadArena(repoRoot).tasks.find(item => item.id === body.task)
         const pair = task?.calibration.find(item => item.pairId === body.pairId)
-        if (!pair || !['A', 'B'].includes(body.choice)) return sendJson(response, 404, { error: "Calibration pair not found." })
+        if (!pair || !['A', 'B'].includes(body.choice)) return sendJson(response, 404, { error: 'Пара для калибровки не найдена.' })
         const file = path.join(repoRoot, 'evals', task.id, 'calibration.jsonl')
         const alreadyRecorded = fs.existsSync(file) && fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).some(line => {
           try { return JSON.parse(line).pairId === pair.pairId } catch { return false }
         })
-        if (alreadyRecorded) return sendJson(response, 409, { error: "The choice for this pair has already been fixed." })
+        if (alreadyRecorded) return sendJson(response, 409, { error: 'Выбор по этой паре уже зафиксирован.' })
         fs.appendFileSync(file, `${JSON.stringify({ pairId: pair.pairId, choice: body.choice, judgeChoice: pair.winner, matched: body.choice === pair.winner, reason: pair.reason, createdAt: new Date().toISOString() })}\n`)
         return sendJson(response, 200, { ok: true, matched: body.choice === pair.winner, judgeChoice: pair.winner, reason: pair.reason })
       }
 
       if (request.method === 'GET' && url.pathname === '/report') {
         const file = safeReportPath(workspace, url.searchParams.get('path'))
-        if (!file) return sendText(response,404,missingDocumentPage("Report"),'text/html; charset=utf-8')
+        if (!file) return sendText(response,404,missingDocumentPage('Отчёт'),'text/html; charset=utf-8')
         const markdown = fs.readFileSync(file, 'utf8')
         return sendText(response, 200, reportPage(markdown, path.basename(file, '.md'), path.relative(workspace, file).split(path.sep).join('/')), 'text/html; charset=utf-8')
       }
 
       if (request.method === 'GET' && url.pathname === '/asset') {
         const asset = require('./report-assets').readAsset(workspace, url.searchParams.get('path'))
-        if (!asset) return sendText(response, 404, "File not found.", 'text/plain; charset=utf-8')
+        if (!asset) return sendText(response, 404, 'Файл не найден.', 'text/plain; charset=utf-8')
         const file = asset.file
         // Raster previews only; editable SVG/HTML/JS are served as inert text.
         response.writeHead(200, { 'content-type': ASSET_MIME[path.extname(file).toLowerCase()] || 'text/plain; charset=utf-8',
@@ -667,19 +735,24 @@ async function createConsoleServer(options) {
         return response.end(asset.bytes)
       }
 
+      if (request.method === 'GET' && url.pathname === '/api/competitor-material') {
+        const part = require('./competitor-catalog').competitorMaterial(workspace, url.searchParams.get('id'), url.searchParams.get('part'))
+        return sendJson(response, part ? 200 : 404, part ? {html: markdownBody(part.markdown, part.path)} : {error:'Раздел отсутствует в материале.'})
+      }
+
       if (request.method === 'GET' && url.pathname === '/source') {
         const relative = url.searchParams.get('path') || ''
         if (!/\.(md|txt|json|html|csv|log)$/i.test(require('../source-locator').localSourceLocator(relative))) {
           const record = graphStore.read().graph.nodes.find(node => node.type === 'artifact' && node.data?.kind === 'source-material' && node.source === relative)
-          if (!record || !relative.startsWith('sources/')) return sendText(response, 404, "Source not found.", 'text/plain; charset=utf-8')
-          let real; try { real = fs.realpathSync(path.resolve(workspace, relative)) } catch { return sendText(response, 404, "Source not found.", 'text/plain; charset=utf-8') }
-          if (!real.startsWith(fs.realpathSync(path.join(workspace, 'sources')) + path.sep)) return sendText(response, 404, "Source not found.", 'text/plain; charset=utf-8')
+          if (!record || !relative.startsWith('sources/')) return sendText(response, 404, 'Источник не найден.', 'text/plain; charset=utf-8')
+          let real; try { real = fs.realpathSync(path.resolve(workspace, relative)) } catch { return sendText(response, 404, 'Источник не найден.', 'text/plain; charset=utf-8') }
+          if (!real.startsWith(fs.realpathSync(path.join(workspace, 'sources')) + path.sep)) return sendText(response, 404, 'Источник не найден.', 'text/plain; charset=utf-8')
           response.setHeader('Content-Disposition', "attachment; filename*=UTF-8''" + encodeURIComponent(record.label))
           response.setHeader('X-Content-Type-Options', 'nosniff')
           return sendBuffer(response, 200, fs.readFileSync(real), 'application/octet-stream')
         }
         const source = require('./source-path').readSource(workspace, url.searchParams.get('path'))
-        if (!source) return sendText(response,404,missingDocumentPage("Source"),'text/html; charset=utf-8')
+        if (!source) return sendText(response,404,missingDocumentPage('Источник'),'text/html; charset=utf-8')
         const file = source.file
         // Serve collected HTML/JSON as text, never execute downloaded page content.
         const content = source.content
@@ -692,11 +765,34 @@ async function createConsoleServer(options) {
         response.setHeader('Content-Disposition', 'attachment; filename="product-os-chrome.zip"')
         return sendBuffer(response, 200, archive, 'application/zip')
       }
-      const staticFiles = {"/app.js":"app.js","/index.html":"index.html","/ui-components.js":"ui-components.js","/ui-components.css":"ui-components.css","/ui-tokens.css":"ui-tokens.css","/fonts.css":"fonts.css","/design-system.css":"design-system.css","/identity-reading.js":"identity-reading.js","/read-resource.js":"read-resource.js","/product-library.css":"product-library.css","/product-references.js":"product-references.js","/product-references.css":"product-references.css","/report-reading.js":"report-reading.js","/report-reading.css":"report-reading.css","/":"index.html","/atlas":"index.html"}
+      const staticFiles = {
+        '/search-optimization.js':'search-optimization.js', '/search-optimization.css':'search-optimization.css',
+        '/atlas-interface-catalog.js':'atlas-interface-catalog.js',
+        '/atlas-interface-components.js':'atlas-interface-components.js',
+        '/atlas-interface-screens.js':'atlas-interface-screens.js',
+        '/atlas-interface-examples.js':'atlas-interface-examples.js',
+        '/product-design-board.js':'product-design-board.js',
+        '/hypotheses.js':'hypotheses.js','/hypotheses.css':'hypotheses.css',
+        '/audience-ideas.js': 'audience-ideas.js',
+        '/identity-example.js':'identity-example.js','/identity-reading.js':'identity-reading.js','/product-library.js':'product-library.js','/product-library.css':'product-library.css','/read-resource.js':'read-resource.js',
+        '/job-graph-example.js':'job-graph-example.js',
+        '/user-behavior.js':'user-behavior.js', '/user-behavior.css':'user-behavior.css',
+        '/product-jobs.js':'product-jobs.js', '/product-jobs.css':'product-jobs.css',
+        '/product-elements.js':'product-elements.js', '/product-elements.css':'product-elements.css', '/product-element-example.js':'product-element-example.js',
+        '/product-references.js':'product-references.js', '/product-references.css':'product-references.css', '/reference-example.js':'reference-example.js',
+        '/annotation-popover.js': 'annotation-popover.js',
+        '/landing-panel-context.js': 'landing-panel-context.js',
+        '/chrome': 'chrome.html', '/chrome.js': 'chrome.js', '/chrome.css': 'chrome.css',
+        '/competitor-reading.css': 'competitor-reading.css', '/communication-reading.css': 'communication-reading.css', '/research-reading.css': 'research-reading.css',
+        '/atlas': 'index.html', '/atlas-content': 'atlas.html', '/atlas-route.js': 'atlas-route.js', '/atlas-navigation.js': 'atlas-navigation.js', '/atlas-shell.js': 'atlas-shell.js', '/atlas-shell.css': 'atlas-shell.css', '/design-system.css': 'design-system.css', '/ui-components.css': 'ui-components.css', '/ui-tokens.css': 'ui-tokens.css', '/ui-components.js': 'ui-components.js', '/design-system-catalog.js': 'design-system-catalog.js', '/design-system': 'design-system.html', '/fonts.css': 'fonts.css', '/product-tabs.js': 'product-tabs.js', '/atlas.js': 'atlas.js', '/research-brief.js':'research-brief.js', '/research-brief-state.js':'research-brief-state.js', '/research-brief.css':'research-brief.css', '/segment-discovery.js': 'segment-discovery.js', '/segment-support.js': 'segment-support.js', '/segment-collection.js': 'segment-collection.js', '/customer-evidence.js': 'customer-evidence.js', '/segment-analysis.js':'segment-analysis.js', '/segment-parameters.js':'segment-parameters.js', '/competitor-preview.js': 'competitor-preview.js', '/competitor-landing.js': 'competitor-landing.js', '/atlas.css': 'atlas.css',
+        '/communication-job-graph.js': 'communication-job-graph.js', '/communications.js': 'communications.js', '/feedback-loops.js': 'feedback-loops.js', '/channel-content.js': 'channel-content.js', '/communications.css': 'communications.css', '/': 'index.html', '/app.js': 'app.js', '/styles.css': 'styles.css',
+        '/research-job-layout.js': 'research-job-layout.js', '/research.js': 'research.js', '/research.css': 'research.css', '/readability.css': 'readability.css', '/dossier-content.js': 'dossier-content.js', '/dossier-evidence.js': 'dossier-evidence.js', '/dossier-refinement.css': 'dossier-refinement.css', '/hangar-refinement.css': 'hangar-refinement.css',
+        '/report-reading.css':'report-reading.css','/report-reading.js':'report-reading.js','/reading-list.js':'reading-list.js', '/product-work.css':'product-work.css', '/product-work.js': 'product-work.js', '/console-runtime.js': 'console-runtime.js', '/atlas-runtime.js': 'atlas-runtime.js', '/galaxy-icons.js': 'galaxy-icons.js', '/galaxy-hangar.js': 'galaxy-hangar.js',
+      }
       if (request.method === 'GET' && staticFiles[url.pathname]) {
         const file = path.join(staticRoot, staticFiles[url.pathname])
         const type = file.endsWith('.html') ? 'text/html; charset=utf-8' : file.endsWith('.css') ? 'text/css; charset=utf-8' : 'text/javascript; charset=utf-8'
-        let content=fs.readFileSync(file, 'utf8')
+        let content=fs.readFileSync(staticFile(file), 'utf8')
         if (staticFiles[url.pathname] === 'index.html') {
           // Use the same product node and naming rule as the final galaxy projection.
           // This reads only shell metadata, without computing research projections.
@@ -708,22 +804,22 @@ async function createConsoleServer(options) {
           const productName=product?displayLabel(product):path.basename(workspace)
           const description=product?.data?.description?.what||product?.data?.summary||product?.data?.context||product?.context||''
           const bootstrap={workspace,productName,description:typeof description==='string'?description:''}
-          content=content.replace("Loading product...",escapeHtml(productName)).replace('</head>',`<script type="application/json" id="productOsBootstrap">${JSON.stringify(bootstrap).replace(/</g,'\\u003c')}</script></head>`)
+          content=content.replace(/Загружаю продукт…|Loading product…/,()=>escapeHtml(productName)).replace('</head>',`<script type="application/json" id="productOsBootstrap">${JSON.stringify(bootstrap).replace(/</g,'\\u003c')}</script></head>`)
         }
         return sendContent(response,200,content,type,staticFiles[url.pathname]==='index.html'?{}:{cache:'public, no-cache',etag:true})
       }
       if (request.method === 'GET' && url.pathname.startsWith('/assets/')) {
         const root = path.resolve(staticRoot, 'assets')
         const file = path.resolve(staticRoot, `.${url.pathname}`)
-        if (!file.startsWith(`${root}${path.sep}`) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return sendJson(response, 404, { error: "Asset not found." })
+        if (!file.startsWith(`${root}${path.sep}`) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return sendJson(response, 404, { error: 'Asset не найден.' })
         const extension = path.extname(file).toLowerCase()
         const mime = { '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.png': 'image/png', '.svg': 'image/svg+xml' }[extension] || 'application/octet-stream'
-        return sendContent(response,200,fs.readFileSync(file),mime,{cache:'public, no-cache',etag:true})
+        return sendContent(response,200,fs.readFileSync(staticFile(file)),mime,{cache:'public, no-cache',etag:true})
       }
-      sendJson(response, 404, { error: "Not found." })
+      sendJson(response, 404, { error: 'Не найдено.' })
     } catch (error) {
       const timeout = error.code === 'TIMEOUT' || /timed out/i.test(error.message)
-      sendJson(response, error.status || (error.code === 'REVISION_CONFLICT' ? 409 : timeout ? 504 : 500), { error: timeout ? "The agent did not respond in 10 seconds. Check the existing run before retrying." : error.message, code: error.code || 'ERROR' })
+      sendJson(response, error.status || (error.code === 'REVISION_CONFLICT' ? 409 : timeout ? 504 : 500), { error: timeout ? 'Агент не ответил за 10 секунд. Проверьте существующий запуск перед повтором.' : error.message, code: error.code || 'ERROR' })
     }
   })
 

@@ -15,13 +15,18 @@ export function textLink({label,href='#',attributes=''} = {}) {
   const target = /^(?:#|\/(?!\/)|https?:\/\/)/i.test(href) ? href : '#'
   return `<a class="os-text-link" href="${escapeHTML(target)}" ${attrs(attributes)}>${escapeHTML(label)}</a>`
 }
+/** Related records in a document are labelled metadata with native destinations. */
+export function recordLinks({label='',items=[]}={}) {
+ const rows=items.filter(item=>item.label).map(item=>`<li>${item.href?textLink(item):escapeHTML(item.label)}</li>`).join('')
+ return rows?`<div class="os-record-links">${label?`<span>${escapeHTML(label)}</span>`:''}<ul>${rows}</ul></div>`:''
+}
 export function badge({label,tone='neutral',attributes=''} = {}) {return `<span class="os-badge" data-tone="${tone==='positive'?'positive':'neutral'}" ${attrs(attributes)}>${escapeHTML(label)}</span>`}
 export function segmentMarker({label,colorIndex=null,basis='supported'} = {}) {
   const color = Number.isInteger(colorIndex) && colorIndex >= 0 && colorIndex < 12 ? colorIndex : 'neutral'
   return `<span class="os-segment-marker" data-marker-color="${color}" data-basis="${basis === 'interpretation' ? 'interpretation' : 'supported'}">${escapeHTML(label)}</span>`
 }
-export function annotationLegend({segments=[],title="Segment colors",uncertainty="Probable connection",uncertaintyDetail="dotted line below the phrase.",neutral="Communication not found",neutralDetail="among selected segments. This is not an assessment of the quality of the text.",detail="The type of phrase and all connections are in the card when you hover. Text without highlighting is not marked."} = {}) {
-  return `<section class="os-annotation-legend" aria-label="Backlight legend"><h3>${escapeHTML(title)}</h3><ul>${segments.map((s,i) => `<li>${segmentMarker({label:s.label,colorIndex:s.colorIndex === 12 ? null : s.colorIndex ?? i % 12})}</li>`).join('')}</ul><p>${segmentMarker({label:uncertainty,colorIndex:segments[0]?.colorIndex ?? 0,basis:'interpretation'})} — ${escapeHTML(uncertaintyDetail)}</p><p>${segmentMarker({label:neutral})} — ${escapeHTML(neutralDetail)}</p><p>${escapeHTML(detail)}</p></section>`
+export function annotationLegend({segments=[],title='Segment colours',uncertainty='Tentative connection',uncertaintyDetail='dotted underline.',neutral='No connection found',neutralDetail='among the selected segments. This does not rate the quality of the text.',detail='Phrase type and connections — are shown on hover. Text without a highlight has no annotation.'} = {}) {
+  return `<section class="os-annotation-legend" aria-label="Highlight key"><h3>${escapeHTML(title)}</h3><ul>${segments.map((s,i) => `<li>${segmentMarker({label:s.label,colorIndex:s.colorIndex === 12 ? null : s.colorIndex ?? i % 12})}</li>`).join('')}</ul><p>${segmentMarker({label:uncertainty,colorIndex:segments[0]?.colorIndex ?? 0,basis:'interpretation'})} — ${escapeHTML(uncertaintyDetail)}</p><p>${segmentMarker({label:neutral})} — ${escapeHTML(neutralDetail)}</p><p>${escapeHTML(detail)}</p></section>`
 }
 export function field({name='',label,value='',type='text',optionsHtml='',required=false,disabled=false,attributes='',className='',hint='',error=''} = {}) {
   const id = typeof attributes === 'object' && attributes.id || (typeof attributes === 'string' && attributes.match(/\bid="([^"]+)"/)?.[1]) || `os-field-${++field.sequence}`, common = `${attrs(attributes).includes('id="')?'':`id="${id}"`} name="${escapeHTML(name)}" aria-label="${escapeHTML(label)}" ${required?'required':''} ${disabled?'disabled':''} ${error?'aria-invalid="true"':''} ${hint||error?`aria-describedby="${id}-help"`:''} ${attrs(attributes)}`
@@ -41,16 +46,28 @@ export function setFieldError(control,message='') {
  if(described.length)control.setAttribute('aria-describedby',described.join(' '));else control.removeAttribute('aria-describedby')
 }
 export function notice({kind='status',message='',actions='',hidden=false,className=''} = {}) { return `<div class="${classes(`os-notice${kind==='error'?' os-notice-error':kind==='warning'?' os-notice-warning':''}`,className)}" role="${kind==='error'?'alert':'status'}" ${hidden?'hidden':''}>${escapeHTML(message)}${actions}</div>` }
-export function brandSignature({compact=false}={}) { return `<div class="os-brand" role="img" aria-label="Product OS"><img src="/assets/brand/mark-ink.svg" width="32" height="32" alt="">${compact?'':'<span aria-hidden="true">Product OS</span>'}</div>` }
+export function brandSignature({compact=false,workspace=''}={}) { return `<div class="os-brand" role="img" aria-label="Product OS"><img src="/assets/brand/mark-ink.svg" width="32" height="32" alt=""><div class="os-brand-copy">${compact?'':'<span aria-hidden="true">Product OS</span>'}${workspace?`<p id="productName" class="os-secondary-text" aria-label="Workspace">${escapeHTML(workspace)}</p>`:''}</div></div>` }
 export function pageHeader({title,description='',context='',actions='',back='',className='',level=1,backTight=false} = {}) { const heading = level === 2 ? 'h2' : 'h1'; return `<header class="${classes('os-page-header',className)}">${back&&!backTight?`<div class="os-parent-return">${back}</div>`:''}<div class="os-page-heading">${back&&backTight?`<div class="os-parent-return">${back}</div>`:''}<${heading}>${escapeHTML(title)}</${heading}>${description?`<p>${escapeHTML(description)}</p>`:''}${context?`<div class="os-page-context">${context}</div>`:''}</div>${actions?`<div class="os-page-actions">${actions}</div>`:''}</header>` }
+function markScrollEdges(nav){
+ if(!nav)return
+ const offset=nav.scrollLeft,end=nav.scrollWidth-nav.clientWidth
+ nav.toggleAttribute('data-scroll-before',offset>1)
+ nav.toggleAttribute('data-scroll-after',offset<end-1)
+}
+if(typeof document!=='undefined')document.addEventListener('scroll',event=>{
+ if(event.target.matches?.('.os-topic-nav'))markScrollEdges(event.target)
+},{capture:true,passive:true})
 const topicObservers=new Map()
 let topicFrame=0
 function revealTopic(nav){
  if(!nav.isConnected||!nav.getClientRects().length)return
- const selected=nav.querySelector('[aria-current=page]');if(!selected)return
- const item=selected.getBoundingClientRect(),box=nav.getBoundingClientRect()
- if(item.width>box.width||item.left<box.left)nav.scrollLeft+=item.left-box.left
- else if(item.right>box.right)nav.scrollLeft+=item.right-box.right
+ const selected=nav.querySelector('[aria-current=page]')
+ if(selected){
+  const item=selected.getBoundingClientRect(),box=nav.getBoundingClientRect()
+  if(item.left<box.left)nav.scrollLeft+=item.left-box.left
+  else if(item.right>box.right)nav.scrollLeft+=item.right-box.right
+ }
+ markScrollEdges(nav)
 }
 function observeTopics(){
  topicFrame=0
@@ -69,27 +86,27 @@ function scheduleTopics(){if(typeof requestAnimationFrame==='function'&&!topicFr
 if(typeof document!=='undefined'&&typeof MutationObserver==='function')new MutationObserver(records=>{
  if(records.some(record=>record.removedNodes.length))scheduleTopics()
 }).observe(document.documentElement,{childList:true,subtree:true})
-export function topicNav({label="Page Topics",items=[],active,className='',actions=''} = {}) {
+export function topicNav({label='Page topics',items=[],active,className='',actions=''} = {}) {
   scheduleTopics()
   const nav = `<nav class="${classes('os-topic-nav',className)}" aria-label="${escapeHTML(label)}">${items.map(item=>item.href?`<a href="${escapeHTML(item.href)}" ${item.id===active?'aria-current="page"':''} ${attrs(item.attributes)}>${escapeHTML(item.label)}</a>`:`<button type="button" aria-pressed="${item.id===active}" ${item.id===active?'aria-current="page"':''} ${attrs(item.attributes)}>${escapeHTML(item.label)}</button>`).join('')}</nav>`
   return actions ? `<div class="os-topic-toolbar">${nav}<div class="os-topic-actions">${actions}</div></div>` : nav
 }
 export function emptyState({kind='first-use',title='',description='',actions='',primaryAction='',secondaryAction='',className=''} = {}) { return `<section class="${classes('os-empty-state',className)}" data-empty-kind="${escapeHTML(kind)}" ${kind==='unavailable'?'role="alert"':''}>${title?`<h2>${escapeHTML(title)}</h2>`:''}${description?`<p>${escapeHTML(description)}</p>`:''}${actions||primaryAction||secondaryAction?`<div class="os-actions">${actions||primaryAction+secondaryAction}</div>`:''}</section>` }
-const filterTitle=active=>active?"Filters applied":"Filters"
-export function filterBar({content='',label="List filters",className='',active=false,open=false,collapsible=true} = {}) {
+const filterTitle=active=>active?'Filters · active':'Filters'
+export function filterBar({content='',label='List filters',className='',active=false,open=false,collapsible=true} = {}) {
  const fields=`<div class="${classes('os-filter-bar',className)}" role="group" aria-label="${escapeHTML(label)}">${content}</div>`
  return collapsible?disclosure({title:filterTitle(active),content:fields,className:'os-filter-disclosure',open}):fields
 }
 // Update the indicator without replacing a focused field or changing disclosure state.
 export function setFilterActive(root,active){const panel=root.matches?.('.os-filter-disclosure')?root:root.querySelector('.os-filter-disclosure');const title=panel?.querySelector(':scope>summary>span');if(title)title.textContent=filterTitle(active)}
 /** One compact result count and page controls, composed from the existing button contract. */
-export function pagination({page=1,pages=1,total=0,size=12,href=()=>'#',label="List pages",context=''}={}) {
- const range=total?`Shown ${(page-1)*size+1}–${Math.min(page*size,total)} from ${total}`:"No results"
- return `<nav class="os-pagination" aria-label="${escapeHTML(label)}"><span class="os-pagination-context">${escapeHTML([range,pages>1?`Page ${page} from ${pages}`:'',context].filter(Boolean).join(' · '))}</span>${pages>1?`<div class="os-actions">${button({label:"← Previous",attributes:{'aria-label':"← Previous page"},href:page>1?href(page-1):undefined,disabled:page<=1})}${button({label:"Next →",attributes:{'aria-label':"Next page →"},href:page<pages?href(page+1):undefined,disabled:page>=pages})}</div>`:''}</nav>`
+export function pagination({page=1,pages=1,total=0,size=12,href=()=>'#',label='List pages',context=''}={}) {
+ const range=total?`Showing ${(page-1)*size+1}–${Math.min(page*size,total)} of ${total}`:'No results'
+ return `<nav class="os-pagination" aria-label="${escapeHTML(label)}"><span class="os-pagination-context">${escapeHTML([range,pages>1?`Page ${page} of ${pages}`:'',context].filter(Boolean).join(' · '))}</span>${pages>1?`<div class="os-actions">${button({label:'← Previous',attributes:{'aria-label':'← Previous page'},href:page>1?href(page-1):undefined,disabled:page<=1})}${button({label:'Next →',attributes:{'aria-label':'Next page →'},href:page<pages?href(page+1):undefined,disabled:page>=pages})}</div>`:''}</nav>`
 }
 export function collectionLayout({header='',nav='',filters='',content='',notice='',className=''} = {}) {return `<div class="${classes('os-collection-layout',className)}" data-page-template="collection">${header}${nav}${filters}${notice}<div class="os-page-content">${content}</div></div>`}
 /** One recorded parent/child level. Text is escaped; meta/content are trusted slots. */
-export function hierarchyList({items=[],childrenLabel="Subsegments",emptyChildren="No subsegments have been selected yet.",showEmptyChildren=true}={}) {
+export function hierarchyList({items=[],childrenLabel='Subsegments',emptyChildren='No subsegments identified yet.',showEmptyChildren=true}={}) {
  const row=(item,child=false)=>`<${child?'li':'article'} class="os-hierarchy-item ${child?'os-hierarchy-child':'os-hierarchy-root'} os-object-card" data-hierarchy-id="${escapeHTML(item.id)}" ${child?`data-hierarchy-search="${escapeHTML((item.title||'').toLocaleLowerCase())}"`:`data-search="${escapeHTML([item.title,...(item.children||[]).map(c=>c.title)].join(' ').toLocaleLowerCase())}" data-hierarchy-own-search="${escapeHTML((item.title||'').toLocaleLowerCase())}"`}><div class="os-hierarchy-heading"><h${child?'3':'2'}>${textLink({href:item.href,label:item.title,attributes:{'data-hierarchy-link':true}})}</h${child?'3':'2'}>${item.badge||''}</div>${item.description?`<p>${escapeHTML(item.description)}</p>`:''}${item.content||''}${item.meta||''}${!child&&(showEmptyChildren||item.children?.length)?`<section class="os-hierarchy-children"><h3>${escapeHTML(childrenLabel)}</h3>${item.children?.length?`<ul>${item.children.map(c=>row(c,true)).join('')}</ul>`:`<p>${escapeHTML(emptyChildren)}</p>`}</section>`:''}</${child?'li':'article'}>`
  return `<div class="os-hierarchy-list">${items.map(item=>row(item)).join('')}</div>`
 }
@@ -101,29 +118,39 @@ export function proseFacts({items=[],className=''} = {}) {
 export function factLine({label='',value='',className=''} = {}) {
   return `<p class="${classes('os-fact-line',className)}"><span class="os-fact-line-label">${escapeHTML(label)}:</span> ${value??''}</p>`
 }
-export function detailLayout({header='',nav='',content='',back='',notice='',className=''} = {}) {return `<div class="${classes('os-detail-layout',className)}" data-page-template="detail">${back?`<div class="os-parent-return">${back}</div>`:''}${header}${nav}${notice}<div class="os-page-content">${content}</div></div>`}
+export function detailLayout({header='',nav='',content='',back='',notice='',className='',fill=false} = {}) {return `<div class="${classes('os-detail-layout',[className,fill?'os-detail-layout-fill':''].filter(Boolean).join(' '))}" data-page-template="detail">${back?`<div class="os-parent-return">${back}</div>`:''}${header}${nav}${notice}<div class="os-page-content">${content}</div></div>`}
 /** Open reading section: transparent rhythm owner. Title/intro are escaped; content is a trusted slot. */
-export function readingSection({id='',title='',level=2,intro='',content='',className='',attributes=''} = {}) {
+export function readingSection({id='',title='',level=2,intro='',content='',actions='',className='',attributes=''} = {}) {
   const heading=level===3?'h3':'h2'
-  return `<section class="${classes('os-reading-section',className)}"${id?` id="${escapeHTML(id)}" aria-labelledby="${escapeHTML(id)}-heading"`:''} ${attrs(attributes)}>${title?`<${heading}${id?` id="${escapeHTML(id)}-heading"`:''}>${escapeHTML(title)}</${heading}>`:''}${intro?`<p class="os-reading-intro">${escapeHTML(intro)}</p>`:''}${content}</section>`
+  return `<section class="${classes('os-reading-section',className)}"${id?` id="${escapeHTML(id)}" aria-labelledby="${escapeHTML(id)}-heading"`:''} ${attrs(attributes)}>${title?(actions?`<div class="os-reading-section-heading"><${heading}${id?` id="${escapeHTML(id)}-heading"`:''}>${escapeHTML(title)}</${heading}>${actions}</div>`:`<${heading}${id?` id="${escapeHTML(id)}-heading"`:''}>${escapeHTML(title)}</${heading}>`):''}${intro?`<p class="os-reading-intro">${escapeHTML(intro)}</p>`:''}${content}</section>`
 }
 /** Compose explicit, open sections. One section needs no contents panel.
  * Raw sources and editorial interpretation remain the caller's responsibility. */
-export function readingSections({sections=[],contentsTitle="On page",className=''}={}) {
+export function readingSections({sections=[],contentsTitle='On page',className=''}={}) {
   const content=sections.map(section=>readingSection(section)).join('')
   return sections.length>1?readingLayout({content,className,contentsTitle,contents:sections.filter(s=>s.id&&s.title).map(s=>({id:s.id,label:s.title}))}):content
 }
 /** Shared list entry. Domain content/meta/actions are trusted slots; titles are escaped.
  * Independent source controls stay independent of the object's navigation. */
-export function summaryCard({title='',href,level=3,meta='',content='',actions='',className='',attributes=''}={}) {
+export function summaryCard({title='',href,level=3,meta='',content='',actions='',columns=false,className='',attributes=''}={}) {
   const heading=level===2?'h2':level===4?'h4':'h3'
-  return `<article class="${classes('os-summary-card',className)}" ${attrs(attributes)}><header class="os-summary-card-heading"><${heading}>${href?textLink({href,label:title}):escapeHTML(title)}</${heading}>${meta}</header><div class="os-summary-card-content">${content}</div>${actions?`<footer class="os-summary-card-actions">${actions}</footer>`:''}</article>`
+  return `<article class="${classes(columns?'os-summary-card os-summary-card-columns':'os-summary-card',className)}" ${attrs(attributes)}><header class="os-summary-card-heading"><${heading}>${href?textLink({href,label:title}):escapeHTML(title)}</${heading}>${meta}</header>${content?`<div class="os-summary-card-content">${content}</div>`:''}${actions?`<footer class="os-summary-card-actions">${actions}</footer>`:''}</article>`
 }
 /** A reading page with in-page contents. Buttons scroll within the active outlet;
  * object actions keep real link semantics and use the shared button geometry. */
-export function readingLayout({content='',contents=[],contentsTitle="On page",actions='',className=''} = {}) {
-  scheduleReadingContents()
-  return `<div class="${classes('os-reading-layout',className)}"><div class="os-reading-columns"><div class="os-reading-body">${content}</div><aside class="os-reading-contents" aria-label="${escapeHTML(contentsTitle)}"><nav>${contents.map(item=>button({label:item.label,variant:'quiet',attributes:{'data-reading-target':item.id}})).join('')}</nav>${actions?`<div class="os-reading-actions">${actions}</div>`:''}</aside></div></div>`
+let readingNavId=0
+export function readingLayout({content='',contents=[],contentsTitle='On page',actions='',className=''} = {}) {
+  const body=`<div class="os-reading-body">${content}</div>`
+  let layout=body
+  if(contents.length||actions){
+    const id=`os-reading-nav-${++readingNavId}`
+    const toggle=contents.length?button({label:'On page',variant:'quiet',attributes:{'data-reading-toggle':true,'aria-controls':id,'aria-expanded':'false'}}):''
+    const navigation=contents.length?`<nav id="${id}" aria-label="${escapeHTML(contentsTitle)}">${contents.map(item=>button({label:item.label,variant:'quiet',attributes:{'data-reading-target':item.id}})).join('')}</nav>`:''
+    const extra=actions?`<div class="os-reading-actions">${actions}</div>`:''
+    layout=`<div class="os-reading-columns"><aside class="os-reading-contents" aria-label="${escapeHTML(contentsTitle)}">${toggle}${navigation}${extra}</aside>${body}</div>`
+    if(navigation)scheduleReadingContents()
+  }
+  return `<div class="${classes('os-reading-layout',className)}">${layout}</div>`
 }
 // Contents follow the current section in the actual scrolling outlet, including
 // restored scroll positions, disclosures and container reflow. No route writes.
@@ -157,7 +184,7 @@ function updateReadingContents(root){
 function refreshReadingContents(){
  readingFrame=0
  for(const [root,observer] of readingObservers)if(!root.isConnected){observer?.disconnect();readingObservers.delete(root)}
- for(const root of document.querySelectorAll('.os-reading-layout')){
+ for(const root of document.querySelectorAll('.os-reading-layout:has(> .os-reading-columns > .os-reading-contents > nav)')){
   if(!readingObservers.has(root)){
    const resize=typeof ResizeObserver==='function'?new ResizeObserver(scheduleReadingContents):null
    resize?.observe(root)
@@ -175,7 +202,23 @@ if(typeof document!=='undefined'){
   if(readingObservers.size||records.some(record=>[...record.addedNodes].some(node=>node.nodeType===1&&(node.matches('.os-reading-layout')||node.querySelector('.os-reading-layout')))))scheduleReadingContents()
  }).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','inert']})
 }
+function closeReadingContents(except){
+ for(const toggle of document.querySelectorAll('[data-reading-toggle][aria-expanded=true]')){
+  if(toggle!==except)toggle.setAttribute('aria-expanded','false')
+ }
+}
+if(typeof document!=='undefined'){
+ document.addEventListener('focusin',event=>closeReadingContents(event.target.closest('.os-reading-contents')?.querySelector('[data-reading-toggle]')))
+ document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape')return
+  const toggle=event.target.closest('.os-reading-contents')?.querySelector('[data-reading-toggle][aria-expanded=true]')
+  if(toggle&&toggle.getClientRects().length){event.preventDefault();toggle.setAttribute('aria-expanded','false');toggle.focus()}
+ })
+}
 if(typeof document!=='undefined')document.addEventListener('click',event=>{
+ const toggle=event.target.closest('[data-reading-toggle]')
+ closeReadingContents(toggle)
+ if(toggle){toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded')!=='true'));return}
  const control=event.target.closest('[data-reading-target]');if(!control)return
  const root=control.closest('.os-reading-layout'),target=[...(root?.querySelectorAll('[id]')||[])].find(el=>el.id===control.dataset.readingTarget)
  if(!target)return
@@ -193,7 +236,7 @@ export function brandCanvas({content='',theme={},className='',attributes={},dens
 export function previewImage({src,alt='',region,className=''}={}){
  const r=region,sprite=r&&['columns','rows','column','row'].every(k=>Number.isInteger(r[k]))&&r.columns>0&&r.columns<=12&&r.rows>0&&r.rows<=12&&r.column>=0&&r.column<r.columns&&r.row>=0&&r.row<r.rows
  const style=sprite?`width:${r.columns*100}%;height:${r.rows*100}%;left:${-r.column*100}%;top:${-r.row*100}%`:''
- return `<div data-brand-media class="${classes('brand-media',(sprite?'brand-sprite ':'')+className)}"><div data-brand-loading>${loadingState({label:"Loading image..."})}</div><img data-brand-image src="${escapeHTML(src)}" alt="${escapeHTML(alt)}" ${attrs(style?{style}:{})} hidden><div data-brand-error hidden>${notice({kind:'warning',message:"The image did not load. You can open the original file and view it again."})}</div></div>`
+ return `<div data-brand-media class="${classes('brand-media',(sprite?'brand-sprite ':'')+className)}"><div data-brand-loading>${loadingState({label:'Loading image…'})}</div><img data-brand-image src="${escapeHTML(src)}" alt="${escapeHTML(alt)}" ${attrs(style?{style}:{})} hidden><div data-brand-error hidden>${notice({kind:'warning',message:'The image failed to load. Open the original file or try again.'})}</div></div>`
 }
 export function applyPreviewFont(element,alias){if(/^brand-preview-\d+$/.test(alias))element.style.setProperty('--brand-font-family',alias)}
 /** A font specimen is brand artwork, with independent type roles and its own face. */
@@ -201,7 +244,7 @@ export function brandTypography({family='',sample='',specimen,fontFileId='',font
  const attributes=fontFileId?{'data-brand-font':fontFileId,...(Array.isArray(fontWeightRange)?{'data-brand-font-weight':fontWeightRange.join(' ')}:{})}:{}
  const name=`<p class="os-brand-type-family">${escapeHTML(family)}</p>`
  const content=specimen?`<div class="os-brand-type-nameplate">${name}<p class="os-brand-type-glyphs">${escapeHTML(specimen.glyphs)}</p>${specimen.secondaryGlyphs?`<p class="os-brand-type-secondary">${escapeHTML(specimen.secondaryGlyphs)}</p>`:''}</div><div class="os-brand-type-example"><p class="os-brand-type-title">${escapeHTML(specimen.title)}</p><div class="os-brand-type-exercise">${specimen.heading?`<p class="os-brand-type-heading">${escapeHTML(specimen.heading)}</p>`:''}<p class="os-brand-type-body">${escapeHTML(specimen.body)}</p></div></div><div class="os-brand-type-characters">${(specimen.characters||[]).map(line=>`<span>${escapeHTML(line)}</span>`).join('')}</div>`:`${name}<p class="os-brand-type-sample">${escapeHTML(sample)}</p>`
- return brandCanvas({theme,className:'os-brand-type-specimen'+(specimen?' os-brand-type-composed':''),attributes,content:content+(fontFileId?"<div class=\"os-brand-type-font-status\" data-brand-font-status role=\"status\">Font loading…</div>":'')})
+ return brandCanvas({theme,className:'os-brand-type-specimen'+(specimen?' os-brand-type-composed':''),attributes,content:content+(fontFileId?'<div class="os-brand-type-font-status" data-brand-font-status role="status">Loading font…</div>':'')})
 }
 /** A filter that navigates: link semantics with shared control geometry; the active state comes from aria-current. */
 export function filterLink({label,href='#',active=false,attributes='',className=''} = {}) {
@@ -214,9 +257,11 @@ export function disclosure({title='',content='',className='',bodyClassName='',at
 }
 export function editorLayout({content='',actions='',className='',attributes=''} = {}) {return `<form class="${classes('os-editor-layout',className)}" data-page-template="editor" ${attrs(attributes)}><div class="os-editor-fields">${content}</div><div class="os-editor-actions">${actions}</div></form>`}
 /** Immediate structural feedback. Caller owns aria-busy and removes this state when content resolves. */
-export function loadingState({kind='section',title='',label="Loading...",className=''} = {}) {
+export function loadingState({kind='section',title='',label='Loading…',fill=false,className=''} = {}) {
  const variant=kind==='page'?'page':'section',heading=variant==='page'?'h1':'h2'
- return `<section class="${classes('os-loading-state',className)}" data-loading-kind="${variant}">${title?`<${heading} class="os-loading-title">${escapeHTML(title)}</${heading}>`:''}<p class="os-loading-status" role="status">${escapeHTML(label)}</p><div class="os-loading-skeleton" aria-hidden="true">${variant==='page'?(title?'':'<div class="os-loading-heading"></div>')+'<div class="os-loading-navigation"></div>':''}<div class="os-loading-lines"><span></span><span></span><span></span></div></div></section>`
+ const lines='<div class="os-loading-lines"><span></span><span></span><span></span></div>'
+ const navigation=variant==='page'?(title?'':'<div class="os-loading-heading"></div>')+'<div class="os-loading-navigation"></div>':''
+ return `<section class="${classes('os-loading-state',className)}" data-loading-kind="${variant}" ${fill?'data-loading-fill':''}>${title?`<${heading} class="os-loading-title">${escapeHTML(title)}</${heading}>`:''}<p class="os-loading-status" role="status">${escapeHTML(label)}</p><div class="os-loading-skeleton" aria-hidden="true">${fill?'':navigation+lines}</div></section>`
 }
 const dialogs = new WeakMap(), dialogStack=[]
 let dialogCycle=0
@@ -286,9 +331,9 @@ export function dialog(element, {background=[],onClose,initialFocus,onEscape} = 
  },close,destroy(){close();element.removeEventListener('close',restore);element.removeEventListener('cancel',cancel);element.removeEventListener('click',click);element.removeEventListener('keydown',keyboard);dialogs.delete(element);disposed=true}}
  dialogs.set(element,controller);return controller
 }
-export function evidencePanel({title="Source",content='',trigger=document.activeElement,onClose} = {}) {
+export function evidencePanel({title='Source',content='',trigger=document.activeElement,onClose} = {}) {
  const element=document.createElement('dialog');element.className='os-dialog os-evidence-panel';element.setAttribute('aria-label',title)
- element.innerHTML=pageHeader({title,level:2,actions:button({label:"Close",attributes:{'data-os-close':true}})})+`<div class="os-evidence-content">${content}</div>`
+ element.innerHTML=pageHeader({title,level:2,actions:button({label:'Close',attributes:{'data-os-close':true}})})+`<div class="os-evidence-content">${content}</div>`
  document.body.append(element);const controller=dialog(element,{onClose})
  // Source inspection is dismissible outside; editor dialogs keep explicit cancellation.
  const outside=event=>{const box=element.getBoundingClientRect();return event.target===element&&(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)}
@@ -298,9 +343,9 @@ export function evidencePanel({title="Source",content='',trigger=document.active
  element.addEventListener('close',()=>{controller.destroy();element.remove()},{once:true});controller.open(trigger);return controller
 }
 /** Full raster inspection uses the shared evidence/dialog lifecycle. Context is a trusted slot. */
-export function imageFocus({src,alt='',title="Image",context='',trigger=document.activeElement,onClose} = {}) {
+export function imageFocus({src,alt='',title='Image',context='',trigger=document.activeElement,onClose} = {}) {
  const abort=new AbortController()
- const panel=evidencePanel({title,trigger,onClose(){abort.abort();onClose?.()},content:`<p>Scroll image to see full image.</p><div class="os-image-focus-media" role="region" aria-label="Image - scrolling" tabindex="0" aria-busy="true"><div data-os-image-loading>${loadingState({label:"Loading image..."})}</div><img data-os-image-raster alt="${escapeHTML(alt)}" hidden><div data-os-image-error hidden>${notice({kind:'warning',message:"Image not available. Close viewing and try again. Description and sources are available below."})}</div></div>${context}`})
+ const panel=evidencePanel({title,trigger,onClose(){abort.abort();onClose?.()},content:`<div class="os-image-focus-media" role="region" aria-label="Image" tabindex="0" aria-busy="true"><div data-os-image-loading>${loadingState({label:'Loading image…'})}</div><img data-os-image-raster alt="${escapeHTML(alt)}" hidden><div data-os-image-error hidden>${notice({kind:'warning',message:'Image unavailable. Close the viewer and try again. The description and sources are available below.'})}</div></div>${context}`})
  panel.element.classList.add('os-image-focus')
  const region=panel.element.querySelector('.os-image-focus-media'),image=region.querySelector('img'),loading=region.querySelector('[data-os-image-loading]'),error=region.querySelector('[data-os-image-error]')
  const settle=failed=>{if(abort.signal.aborted)return;region.setAttribute('aria-busy','false');loading.hidden=true;image.hidden=failed;error.hidden=!failed}
@@ -310,22 +355,25 @@ export function imageFocus({src,alt='',title="Image",context='',trigger=document
  if(image.complete)settle(!image.naturalWidth)
  return panel
 }
-export const OSUI={brandTypography,previewImage,applyPreviewFont,brandCanvas,brandSignature,hierarchyList,escapeHTML,button,textLink,badge,field,setFieldError,notice,pageHeader,topicNav,emptyState,filterBar,setFilterActive,pagination,collectionLayout,detailLayout,readingSection,readingSections,summaryCard,readingLayout,paperSurface,filterLink,disclosure,proseFacts,factLine,editorLayout,loadingState,dialog,evidencePanel,imageFocus}
+export const OSUI={brandTypography,previewImage,applyPreviewFont,brandCanvas,brandSignature,hierarchyList,escapeHTML,button,textLink,recordLinks,badge,field,setFieldError,notice,pageHeader,topicNav,emptyState,filterBar,setFilterActive,pagination,collectionLayout,detailLayout,readingSection,readingSections,summaryCard,readingLayout,paperSurface,filterLink,disclosure,proseFacts,factLine,editorLayout,loadingState,dialog,evidencePanel,imageFocus}
 if(typeof window!=='undefined')window.OSUI=OSUI
 
 /** A compact citation marker, an information icon, or a named textual action. Index is supplied by the source adapter, never counted here. */
-export function sourceTrigger({variant='compact',label="Open source",attributes='',index='',className=''} = {}) {
+export function sourceTrigger({variant='compact',label='Open source',attributes='',index='',className=''} = {}) {
  const style=['link','icon'].includes(variant)?variant:'compact',extra=attrs(attributes),tooltip=style==='icon'&&!/\btitle\s*=/.test(extra)?`title="${escapeHTML(label)}"`:'',popup=/\baria-haspopup\s*=/.test(extra)?'':'aria-haspopup="dialog"'
  return `<button type="button" class="${classes(`source-icon os-source-trigger os-source-trigger-${style}`,className)}" aria-label="${escapeHTML(label)}" ${popup} ${tooltip} ${extra}>${style==='link'?escapeHTML(label):style==='icon'?'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></svg>':`[${escapeHTML(index||1)}]`}</button>`
 }
 /** Selectable reading text, with explicit keyboard/touch access to its provenance. */
-export function sourceText({text='',label='',attributes='',className=''} = {}) {
- return `<span class="${classes('os-source-text',className)}" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="${escapeHTML(label||text+" - sources and grounds")}" ${attrs(attributes)}>${escapeHTML(text).replace(/\n/g,'<br>')}</span>`
+export function sourceText({text='',label='',attributes='',className='',triggerContent=''} = {}) {
+ return `<span class="${classes('os-source-text',className)}" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="${escapeHTML(label||text+' — sources and reasons')}" ${attrs(attributes)}>${triggerContent||escapeHTML(text).replace(/\n/g,'<br>')}</span>`
 }
 /** A claim and its saved supporting markup travel together through any renderer. */
-export function sourceNote({text='',title="Sources and reasons",content='',attributes='',className='',variant='text'}={}) {
- const trigger=variant==='link'?sourceTrigger({variant:'link',label:text,attributes:`data-source-note ${attrs(attributes)}`,className}):sourceText({text,attributes:`data-source-note ${attrs(attributes)}`,className})
- return `${trigger}<template data-source-note-content data-source-title="${escapeHTML(title)}">${content}</template>`
+export function sourceNote({text='',label='',title='Sources and reasons',content='',attributes='',className='',variant='text',triggerContent=''}={}) {
+ const options={attributes:`data-source-note ${attrs(attributes)}`,className}
+ const trigger=variant==='icon'?sourceTrigger({...options,variant,label:label||text+' — sources and reasons'}):
+  variant==='link'?sourceTrigger({...options,variant,label:text}):sourceText({...options,text,label,triggerContent})
+ const control=`${trigger}<template data-source-note-content data-source-title="${escapeHTML(title)}">${content}</template>`
+ return variant==='icon'?`<span class="os-cited-fact"><span>${escapeHTML(text).replace(/\n/g,'<br>')}</span>${control}</span>`:control
 }
 /** One hoverable, nonmodal source panel. The adapter supplies saved content only. */
 export function mountSourcePreviews(root,{selector='.os-source-text',getSource}={}) {
@@ -367,8 +415,8 @@ export function mountSourcePreviews(root,{selector='.os-source-text',getSource}=
    const source=getSource(trigger);if(!source)return
    activeSourcePreview?.close();close()
    const element=document.createElement('div');element.className='os-source-preview';element.id='os-source-preview-'+(++mountSourcePreviews.sequence)
-   element.setAttribute('role','dialog');element.setAttribute('aria-label',source.title||"Sources and reasons");element.setAttribute('popover','manual')
-   element.innerHTML=`<header class="os-source-preview-heading"><h2 tabindex="-1">${escapeHTML(source.title||"Sources and reasons")}</h2>${button({label:"Close sources",attributes:{'data-os-close':true},icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>'})}</header><div class="os-source-preview-content">${source.content||''}</div>`
+   element.setAttribute('role','dialog');element.setAttribute('aria-label',source.title||'Sources and reasons');element.setAttribute('popover','manual')
+   element.innerHTML=`<header class="os-source-preview-heading"><h2 tabindex="-1">${escapeHTML(source.title||'Sources and reasons')}</h2>${button({label:'Close sources',attributes:{'data-os-close':true},icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>'})}</header><div class="os-source-preview-content">${source.content||''}</div>`
    ;(trigger.closest('dialog')||document.body).append(element);element.showPopover?.()
    const resize=new ResizeObserver(position)
    const state={element,trigger,pinned:false,resize,close,history:[],sourceAbort:new AbortController()}
@@ -376,13 +424,13 @@ export function mountSourcePreviews(root,{selector='.os-source-text',getSource}=
     const body=element.querySelector('.os-source-preview-content'),heading=element.querySelector('h2')
     state.history.push({nodes:[...body.childNodes],title:heading.textContent,from})
     state.sourceAbort.abort();state.sourceAbort=new AbortController()
-    heading.textContent=source.title||"Sources and reasons";element.setAttribute('aria-label',heading.textContent);body.innerHTML=source.content||'';body.scrollTop=0
+    heading.textContent=source.title||'Sources and reasons';element.setAttribute('aria-label',heading.textContent);body.innerHTML=source.content||'';body.scrollTop=0
     element.querySelector('[data-os-source-back]').hidden=false;state.pinned=true
     heading.focus({preventScroll:true});source.onOpen?.({element,body,signal:state.sourceAbort.signal});position()
    }
    state.originRoot=root;state.location=location.href
    current=state;activeSourcePreview=current
-   element.querySelector('.os-source-preview-heading').insertAdjacentHTML('afterbegin',button({label:"To the bases",attributes:{'data-os-source-back':true,hidden:true},icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6M8 12h12"/></svg>'}))
+   element.querySelector('.os-source-preview-heading').insertAdjacentHTML('afterbegin',button({label:'Back to sources',attributes:{'data-os-source-back':true,hidden:true},icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6M8 12h12"/></svg>'}))
    trigger.setAttribute('aria-expanded','true');trigger.setAttribute('aria-controls',element.id)
    element.addEventListener('pointerenter',()=>clearTimeout(closing))
    element.addEventListener('pointerleave',()=>scheduleClose())
@@ -466,11 +514,11 @@ export function sourceReferenceHref(reference) {
  return /^(?:(?:sources|reports|research|segments)\/.*\.(?:md|txt|json|csv|html|log)|[^/]+\.md|RESEARCH-RUNS\.json)$/i.test(locator)?'/source?path='+encodeURIComponent(reference):''
 }
 /** Source identity and source text stay separate. context/details are trusted, escaped-by-caller HTML slots. */
-export function sourceEntry({title='',relation='',author='',meta='',quote='',quotes=[],href='',linkLabel="Open original",context='',details=''} = {}) {
+export function sourceEntry({title='',relation='',author='',meta='',quote='',quotes=[],href='',linkLabel='Open original',context='',details=''} = {}) {
  const original=sourceHref(href),excerpts=(quotes.length?quotes:[quote]).filter(value=>typeof value==='string'&&value.trim())
- return `<article class="os-source-entry">${title?`<p class="os-source-entry-title"><strong>${escapeHTML(title)}</strong></p>`:''}${relation?`<p class="os-source-entry-relation">${escapeHTML(relation)}</p>`:''}${author?`<p class="os-source-entry-author">${escapeHTML(author)}</p>`:''}${meta?`<p class="os-source-entry-meta">${escapeHTML(meta)}</p>`:''}${excerpts.map(value=>`<blockquote class="os-source-entry-quote">${escapeHTML(value)}</blockquote>`).join('')}${context?`<div class="os-source-entry-context">${context}</div>`:''}${original?`<a class="os-source-entry-original" href="${escapeHTML(original)}" target="_blank" rel="noopener noreferrer">${escapeHTML(linkLabel)}</a>`:''}${details?`<details class="os-source-entry-details"><summary>How the output was received</summary><div>${details}</div></details>`:''}</article>`
+ return `<article class="os-source-entry">${title?`<p class="os-source-entry-title"><strong>${escapeHTML(title)}</strong></p>`:''}${relation?`<p class="os-source-entry-relation">${escapeHTML(relation)}</p>`:''}${author?`<p class="os-source-entry-author">${escapeHTML(author)}</p>`:''}${meta?`<p class="os-source-entry-meta">${escapeHTML(meta)}</p>`:''}${excerpts.map(value=>`<blockquote class="os-source-entry-quote">${escapeHTML(value)}</blockquote>`).join('')}${context?`<div class="os-source-entry-context">${context}</div>`:''}${original?`<a class="os-source-entry-original" href="${escapeHTML(original)}" target="_blank" rel="noopener noreferrer">${escapeHTML(linkLabel)}</a>`:''}${details?`<details class="os-source-entry-details"><summary>How the conclusion was reached</summary><div>${details}</div></details>`:''}</article>`
 }
-export function sourceList({entries=[],emptyText="Source not linked."} = {}) {
+export function sourceList({entries=[],emptyText='No source linked.'} = {}) {
  return `<div class="os-source-entries">${entries.length?entries.map(entry=>sourceEntry(entry)).join(''):`<p class="os-source-empty">${escapeHTML(emptyText)}</p>`}</div>`
 }
 /** Nonmodal evidence: caller owns position and document content; Escape/outside/close restore origin. */
@@ -501,13 +549,56 @@ if(typeof document!=='undefined')document.addEventListener('keydown',event=>{
 export function parameterFilters({parameters=[],values={},prefix='selection'}={}) {
  return `<div class="os-parameter-grid">${parameters.map(p=>{
   const selected=values[p.id],known=p.known??0,total=p.total??0
-  const summary=p.kind==='number'?(selected?.unknown?"Not specified":selected?[selected.min!=null?"from "+selected.min:'',selected.max!=null?"before "+selected.max:''].filter(Boolean).join(' '):"Any"):selected?.length?selected.map(v=>v==='__unknown'?"Not specified":p.values?.find(o=>o.id===v)?.label||v).join(', '):"Any"
-  const control=p.kind==='number'?`<div class="os-parameter-range">${field({label:"From",type:'number',value:selected?.min??'',attributes:{min:0,'data-parameter':p.id,'data-side':prefix,'data-bound':'min'}})}${field({label:"Before",type:'number',value:selected?.max??'',attributes:{min:0,'data-parameter':p.id,'data-side':prefix,'data-bound':'max'}})}</div><label class="os-parameter-option"><input type="checkbox" data-parameter="${escapeHTML(p.id)}" data-side="${prefix}" data-bound="unknown" ${selected?.unknown?'checked':''}>Not specified / ambiguous</label>`:[...(p.values||[]),{id:'__unknown',label:"Unspecified/ambiguous",count:p.unknown||0}].map(v=>`<label class="os-parameter-option"><input type="checkbox" data-parameter="${escapeHTML(p.id)}" data-side="${prefix}" value="${escapeHTML(v.id)}" ${selected?.includes(v.id)?'checked':''}><span>${escapeHTML(v.label)} <span class="os-parameter-count">(${v.count??0})</span></span></label>`).join('')
-  return `<details class="os-parameter-filter" data-parameter-box="${escapeHTML(p.id)}"><summary><span>${escapeHTML(p.label)}</span><span class="os-parameter-value">${escapeHTML(summary)}</span></summary><p class="os-parameter-coverage">Known in ${known} from ${total} materials.</p><fieldset><legend class="sr-only">${escapeHTML(p.label)}</legend>${control}</fieldset></details>`
+  const summary=p.kind==='number'?(selected?.unknown?'Not specified':selected?[selected.min!=null?'from '+selected.min:'',selected.max!=null?'до '+selected.max:''].filter(Boolean).join(' '):'Any'):selected?.length?selected.map(v=>v==='__unknown'?'Not specified':p.values?.find(o=>o.id===v)?.label||v).join(', '):'Any'
+  const control=p.kind==='number'?`<div class="os-parameter-range">${field({label:'From',type:'number',value:selected?.min??'',attributes:{min:0,'data-parameter':p.id,'data-side':prefix,'data-bound':'min'}})}${field({label:'To',type:'number',value:selected?.max??'',attributes:{min:0,'data-parameter':p.id,'data-side':prefix,'data-bound':'max'}})}</div><label class="os-parameter-option"><input type="checkbox" data-parameter="${escapeHTML(p.id)}" data-side="${prefix}" data-bound="unknown" ${selected?.unknown?'checked':''}>Not specified / ambiguous</label>`:[...(p.values||[]),{id:'__unknown',label:'Not specified / ambiguous',count:p.unknown||0}].map(v=>`<label class="os-parameter-option"><input type="checkbox" data-parameter="${escapeHTML(p.id)}" data-side="${prefix}" value="${escapeHTML(v.id)}" ${selected?.includes(v.id)?'checked':''}><span>${escapeHTML(v.label)} <span class="os-parameter-count">(${v.count??0})</span></span></label>`).join('')
+  return `<details class="os-parameter-filter" data-parameter-box="${escapeHTML(p.id)}"><summary><span>${escapeHTML(p.label)}</span><span class="os-parameter-value">${escapeHTML(summary)}</span></summary><p class="os-parameter-coverage">Known in ${known} of ${total} sources.</p><fieldset><legend class="sr-only">${escapeHTML(p.label)}</legend>${control}</fieldset></details>`
  }).join('')}</div>`
 }
 /** Side-by-side facts reflow into labelled cells, keeping every number's scope. */
-export function comparisonRows({rows=[],leftLabel="Selected group",rightLabel="Entire segment"}={}) {
- return `<div class="os-comparison-rows">${rows.map(row=>`<article class="os-comparison-row"><div class="os-comparison-title"><h4>${escapeHTML(row.label)}</h4>${row.description?`<p>${escapeHTML(row.description)}</p>`:''}${row.actions||''}</div><div class="os-comparison-cell"><p class="os-comparison-label">${escapeHTML(leftLabel)}</p>${row.left||"<p>No data</p>"}</div><div class="os-comparison-cell"><p class="os-comparison-label">${escapeHTML(rightLabel)}</p>${row.right||"<p>No data</p>"}</div></article>`).join('')}</div>`
+export function comparisonRows({rows=[],leftLabel='Selected group',rightLabel='Entire segment'}={}) {
+ return `<div class="os-comparison-rows">${rows.map(row=>`<article class="os-comparison-row"><div class="os-comparison-title"><h4>${escapeHTML(row.label)}</h4>${row.description?`<p>${escapeHTML(row.description)}</p>`:''}${row.actions||''}</div><div class="os-comparison-cell"><p class="os-comparison-label">${escapeHTML(leftLabel)}</p>${row.left||'<p>No data</p>'}</div><div class="os-comparison-cell"><p class="os-comparison-label">${escapeHTML(rightLabel)}</p>${row.right||'<p>No data</p>'}</div></article>`).join('')}</div>`
 }
 Object.assign(OSUI,{parameterFilters,comparisonRows})
+
+/** Selectable claim with a separate numeric estimate; shared by hypothesis audiences and foundations. */
+export function hypothesisChoice({label='',caption='',description='',value='',estimateContent='',selected=false,variant='condition',attributes=''}={}) {return `<div class="os-hypothesis-choice${variant==='audience'?' os-hypothesis-choice-audience':''}">${caption?`<span class="os-hypothesis-stage">${escapeHTML(caption)}</span>`:''}<button type="button" class="os-hypothesis-select" aria-pressed="${Boolean(selected)}" ${attrs(attributes)}>${escapeHTML(label)}${description?`<span class="os-hypothesis-criterion">${escapeHTML(description)}</span>`:''}</button><div class="os-hypothesis-estimate">${estimateContent||escapeHTML(value)}</div></div>`}
+export function hypothesisChoices({label='',content='',variant='condition'}={}) {return `<div class="os-hypothesis-choices${variant==='audience'?' os-hypothesis-choices-audiences':''}" role="group" aria-label="${escapeHTML(label)}">${content}</div>`}
+
+Object.assign(OSUI,{hypothesisChoice,hypothesisChoices})
+
+/** An expert assessment is a reading/source control, never task completion. explanation is a trusted slot. */
+export function assessmentBar({value=null,kind='confidence',label='',showLabel=true,explanation='',attributes=''}={}) {
+ const prospect=kind==='prospect',max=prospect?5:100,known=Number.isFinite(value)&&value>=0&&value<=max&&(!prospect||Number.isInteger(value)),name=label||(prospect?'Potential':'Confidence');
+ const exact=known?(prospect?`${value} out of 5`:`${value.toLocaleString('ru-RU',{maximumFractionDigits:3})}%`):'Not rated';
+ const graphic=known?(prospect?`<span class="os-assessment-segments" aria-hidden="true">${Array.from({length:5},(_,i)=>`<i${i<value?' data-filled="true"':''}></i>`).join('')}</span>`:`<span class="os-assessment-track" aria-hidden="true"><svg viewBox="0 0 100 8" preserveAspectRatio="none" focusable="false"><rect width="${value}" height="8"/></svg></span>`):'<span class="os-assessment-unknown">Not rated</span>';
+ return `<span class="os-assessment"><span class="os-assessment-label"${showLabel?'':' hidden'}>${escapeHTML(name)}</span>${sourceNote({text:exact,label:`${name}: ${exact} — rating explanation`,title:name,triggerContent:graphic,content:`<p>${escapeHTML(exact)}</p>${explanation}`,className:'os-assessment-trigger',attributes})}</span>`
+}
+/** Compact hypothesis reading: title is not a control. Content/actions are trusted slots. */
+export function hypothesisRow({title='',method='',metric='',pass='',context='',assessment='',actions='',attributes=''}={}) {
+ return `<article class="os-hypothesis-row" ${attrs(attributes)}><div class="os-hypothesis-copy"><h3>${escapeHTML(title)}</h3>${context}${method?`<p><span class="os-hypothesis-caption">How we will test:</span> ${escapeHTML(method)}</p>`:'<p>No verification method defined yet.</p>'}${metric?`<p><span class="os-hypothesis-caption">Measure:</span> ${escapeHTML(metric)}</p>`:''}${pass?`<p><span class="os-hypothesis-caption">Success means:</span> ${escapeHTML(pass)}</p>`:''}</div><div class="os-hypothesis-aside">${assessment}${actions}</div></article>`
+}
+export function hypothesisList({content=''}={}) {return `<div class="os-hypothesis-list">${content}</div>`}
+/** A measurement protocol is supporting content for its parent, never another hypothesis. */
+export function verificationSummary({method='',metric='',actions='',context='',attributes=''}={}) {
+ return `<div class="os-verification-summary" ${attrs(attributes)}><div><p><span class="os-hypothesis-caption">How we will test the condition:</span> ${escapeHTML(method)}</p>${metric?`<p><span class="os-hypothesis-caption">Measure:</span> ${escapeHTML(metric)}</p>`:''}${context}</div>${actions}</div>`
+}
+Object.assign(OSUI,{assessmentBar,hypothesisRow,hypothesisList,verificationSummary})
+
+
+/** Open condition lanes. The domain supplies saved links and facts; no state is inferred here. */
+export function hypothesisBoard({content='',label='Parallel tracks',attributes=''}={}) {
+ return `<div class="os-hypothesis-board" ${attrs(attributes)}><div class="os-hypothesis-board-grid" role="group" aria-label="${escapeHTML(label)}">${content}</div></div>`
+}
+export function hypothesisLane({id='',title='',criterion='',assessment='',context='',content='',actions='',attributes=''}={}) {
+ return `<section class="os-hypothesis-lane"${id?` aria-labelledby="${escapeHTML(id)}-title"`:''} ${attrs(attributes)}><header class="os-hypothesis-lane-header"><h2${id?` id="${escapeHTML(id)}-title"`:''}>${escapeHTML(title)}</h2>${criterion?`<p class="os-hypothesis-lane-criterion">${escapeHTML(criterion)}</p>`:''}${context}<div class="os-hypothesis-lane-controls">${assessment}${actions}</div></header><div class="os-hypothesis-lane-tracks">${content}</div></section>`
+}
+export function hypothesisTrack({name='',title='',state='',tone='neutral',assessment='',method='',context='',fact='',step='',learning='',actions='',attributes=''}={}) {
+ const status=state?`<span class="os-hypothesis-track-state" data-tone="${['action','waiting'].includes(tone)?tone:'neutral'}">${state}</span>`:'';
+ return `<article class="os-hypothesis-track" ${attrs(attributes)}>${paperSurface({className:'os-hypothesis-track-surface',content:`<div class="os-hypothesis-track-top">${status}${assessment}</div>${name&&name!==title?`<p class="os-hypothesis-track-name">${escapeHTML(name)}</p>`:''}<h3>${escapeHTML(title)}</h3>${method?`<p class="os-hypothesis-track-test">${escapeHTML(method)}</p>`:''}${context}${fact?`<div class="os-hypothesis-track-fact">${fact}</div>`:''}<div class="os-hypothesis-track-bottom">${step||'<p>No next step recorded.</p>'}${learning?`<p class="os-hypothesis-track-learning"><span class="os-hypothesis-caption">What we will learn:</span> ${escapeHTML(learning)}</p>`:''}${actions}</div>`})}</article>`
+}
+Object.assign(OSUI,{hypothesisBoard,hypothesisLane,hypothesisTrack})
+
+/** Product-wide learning questions stay outside segment-specific conditions. HTML slots are trusted. */
+export function knowledgeOverview({content='',attributes=''}={}) {return `<div class="os-knowledge-overview" ${attrs(attributes)}>${content}</div>`}
+export function knowledgeQuestion({id='',question='',known='',nextStep='',actions='',attributes=''}={}) {return `<article class="os-knowledge-question"${id?` aria-labelledby="${escapeHTML(id)}-title"`:''} ${attrs(attributes)}><h3${id?` id="${escapeHTML(id)}-title"`:''}>${escapeHTML(question)}</h3><div class="os-knowledge-observation">${known}</div><p>${escapeHTML(nextStep)}</p>${actions}</article>`}
+Object.assign(OSUI,{knowledgeOverview,knowledgeQuestion})

@@ -16,10 +16,17 @@ function researchInputs(workspace,productId){
   if(!products.some(n=>n.id===productId))throw Error("Research product not found.");
   const records=activeRecords(data),by=new Map(records.map(r=>[r.id,r]));
   const productIds=new Set(products.map(n=>n.id));
+  // Older studies may retain an explicitly recorded product alias. Resolve
+  // only unambiguous aliases; never infer ownership from a workspace name.
+  const resolveProduct=value=>{
+   if(productIds.has(value))return value;
+   const matches=products.filter(n=>Array.isArray(n.data?.aliases)&&n.data.aliases.includes(value));
+   return matches.length===1?matches[0].id:null;
+  };
   const jobs=records.filter(r=>r.type==='JobInstance').filter(job=>{
    const episode=by.get(job.episodeId),studies=(episode?.sessionIds||[]).map(id=>by.get(by.get(id)?.studyId));
-   if(studies.some(study=>study?.product===productId))return true;
-   if(!studies.length||studies.some(study=>!study||!productIds.has(study.product)))throw Error("The assignment of the work to the product is not determined: "+job.id+". Specify Study/Session/Episode; an empty sample does not mean no work.");
+   if(studies.some(study=>resolveProduct(study?.product)===productId))return true;
+   if(!studies.length||studies.some(study=>!study||!resolveProduct(study.product)))throw Error("The assignment of the work to the product is not determined: "+job.id+". Specify Study/Session/Episode; an empty sample does not mean no work.");
    return false;
   });
   const jobIds=new Set(jobs.map(j=>j.id)),episodeIds=new Set(jobs.map(j=>j.episodeId));

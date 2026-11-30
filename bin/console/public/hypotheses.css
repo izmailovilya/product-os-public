@@ -1,0 +1,23 @@
+.hypothesis-facts {display:grid;gap:var(--os-space-2)}
+.hypothesis-facts div {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--os-space-2)}
+.hypothesis-facts dt {font-weight:600}
+.hypothesis-facts dd {margin:0;overflow-wrap:anywhere}
+#view-hypotheses {overflow-anchor:none;container:hypothesis-page/inline-size}
+.hypothesis-research{display:grid;grid-template-columns:minmax(15rem,.8fr) minmax(0,2fr);gap:var(--os-space-3);align-items:start}
+.hypothesis-question-list{display:grid;border-top:1px solid var(--os-line)}
+.hypothesis-question-choice{border-block-end:1px solid var(--os-line)}
+.hypothesis-question-detail{min-width:0;overflow-wrap:anywhere}
+.hypothesis-question-detail>h3{margin:0 0 var(--os-space-2);font:600 var(--os-h3)/1.3 var(--os-heading-font)}
+.hypothesis-question-facts{display:grid;gap:var(--os-space-2)}
+.hypothesis-question-facts h4,.hypothesis-check-detail h4,.hypothesis-related-title{margin:0 0 var(--os-space-1);font:600 var(--os-label)/1.5 var(--os-font);color:var(--os-secondary-text)}
+.hypothesis-question-facts p,.hypothesis-check-detail p{margin:0}
+.hypothesis-question-facts p+p,.hypothesis-check-detail p+p{margin-top:var(--os-space-1)}
+.hypothesis-related-title{margin-top:var(--os-space-3)}
+.hypothesis-check-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:var(--os-space-1);margin-bottom:var(--os-space-2)}
+.hypothesis-check-choice{flex-direction:column;align-items:flex-start;justify-content:space-between}
+.hypothesis-check-detail>h3{margin:0 0 var(--os-space-2);font:600 var(--os-body)/1.45 var(--os-font)}
+.hypothesis-check-detail>section{margin-top:var(--os-space-3);padding-top:var(--os-space-2);border-top:1px solid var(--os-line)}
+.hypothesis-check-actions{margin-top:var(--os-space-3)}
+.hypothesis-no-checks{margin:0}
+@container hypothesis-page (max-width:48rem){.hypothesis-research{grid-template-columns:minmax(0,1fr)}.hypothesis-question-list{margin-bottom:var(--os-space-2)}}
+@media(max-width:600px){.hypothesis-facts div{grid-template-columns:minmax(0,1fr)}}

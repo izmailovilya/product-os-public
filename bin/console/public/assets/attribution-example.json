@@ -1,0 +1,241 @@
+{
+  "terminals": [
+    "app",
+    "bot"
+  ],
+  "nodes": [
+    {
+      "id": "ads",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "title": "Реклама",
+        "category": "channel",
+        "known": "Проверена ссылка на следующую страницу.",
+        "gap": "Установки по этой ссылке ещё не подтверждены.",
+        "state": "verified",
+        "source": "sources/attribution-example.md"
+      }
+    },
+    {
+      "id": "seo",
+      "position": {
+        "x": 0,
+        "y": 250
+      },
+      "data": {
+        "title": "Органический поиск",
+        "category": "channel",
+        "known": "Проверена ссылка на следующую страницу.",
+        "gap": "Установки по этой ссылке ещё не подтверждены.",
+        "state": "verified",
+        "source": "sources/attribution-example.md"
+      }
+    },
+    {
+      "id": "home",
+      "position": {
+        "x": 360,
+        "y": 0
+      },
+      "data": {
+        "title": "Главная сайта",
+        "category": "page",
+        "known": "Проверена ссылка на следующую страницу.",
+        "gap": "Установки по этой ссылке ещё не подтверждены.",
+        "state": "verified",
+        "source": "sources/attribution-example.md"
+      }
+    },
+    {
+      "id": "article",
+      "position": {
+        "x": 360,
+        "y": 250
+      },
+      "data": {
+        "title": "Статья сайта",
+        "category": "page",
+        "known": "Проверена ссылка на следующую страницу.",
+        "gap": "Установки по этой ссылке ещё не подтверждены.",
+        "state": "verified",
+        "source": "sources/attribution-example.md"
+      }
+    },
+    {
+      "id": "download",
+      "position": {
+        "x": 720,
+        "y": 0
+      },
+      "data": {
+        "title": "Страница загрузки",
+        "category": "page",
+        "known": "Проверена ссылка на следующую страницу.",
+        "gap": "Установки по этой ссылке ещё не подтверждены.",
+        "state": "verified",
+        "source": "sources/attribution-example.md"
+      }
+    },
+    {
+      "id": "store",
+      "position": {
+        "x": 1080,
+        "y": 0
+      },
+      "data": {
+        "title": "Приложение в магазине",
+        "category": "store",
+        "known": "Проверена ссылка на следующую страницу.",
+        "gap": "Установки по этой ссылке ещё не подтверждены.",
+        "state": "verified",
+        "source": "sources/attribution-example.md"
+      }
+    },
+    {
+      "id": "app",
+      "position": {
+        "x": 1440,
+        "y": 0
+      },
+      "data": {
+        "title": "Мобильное приложение",
+        "category": "app",
+        "known": "Проверена ссылка на следующую страницу.",
+        "gap": "Установки по этой ссылке ещё не подтверждены.",
+        "state": "verified",
+        "source": "sources/attribution-example.md"
+      }
+    },
+    {
+      "id": "bot",
+      "position": {
+        "x": 1080,
+        "y": 300
+      },
+      "data": {
+        "title": "Telegram-бот",
+        "category": "bot",
+        "known": "Проверена ссылка на следующую страницу.",
+        "gap": "Установки по этой ссылке ещё не подтверждены.",
+        "state": "verified",
+        "source": "sources/attribution-example.md"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "ads--home",
+      "source": "ads",
+      "target": "home",
+      "data": {
+        "title": "Переход между страницами",
+        "kind": "route",
+        "known": "Есть сохранённое основание связи.",
+        "source": "sources/attribution-example.md",
+        "tracking": {
+          "status": "verified",
+          "basis": "observed",
+          "checkedAt": "2026-10-30",
+          "known": "Источник и метки получены на главной в контрольном переходе.",
+          "source": "sources/attribution-example.md"
+        }
+      }
+    },
+    {
+      "id": "seo--home",
+      "source": "seo",
+      "target": "home",
+      "data": {
+        "title": "Переход между страницами",
+        "kind": "route",
+        "known": "Есть сохранённое основание связи.",
+        "source": "sources/attribution-example.md"
+      }
+    },
+    {
+      "id": "seo--article",
+      "source": "seo",
+      "target": "article",
+      "data": {
+        "title": "Переход между страницами",
+        "kind": "possible",
+        "known": "Есть сохранённое основание связи.",
+        "source": "sources/attribution-example.md"
+      }
+    },
+    {
+      "id": "home--download",
+      "source": "home",
+      "target": "download",
+      "data": {
+        "title": "Переход между страницами",
+        "kind": "route",
+        "known": "Есть сохранённое основание связи.",
+        "source": "sources/attribution-example.md",
+        "tracking": {
+          "status": "unverified",
+          "known": "Ссылка работает, сохранность исходного источника не проверена.",
+          "next": "Сверить источник до и после перехода."
+        }
+      }
+    },
+    {
+      "id": "article--home",
+      "source": "article",
+      "target": "home",
+      "data": {
+        "title": "Переход между страницами",
+        "kind": "route",
+        "known": "Есть сохранённое основание связи.",
+        "source": "sources/attribution-example.md"
+      }
+    },
+    {
+      "id": "home--article",
+      "source": "home",
+      "target": "article",
+      "data": {
+        "title": "Переход между страницами",
+        "kind": "route",
+        "known": "Есть сохранённое основание связи.",
+        "source": "sources/attribution-example.md"
+      }
+    },
+    {
+      "id": "download--store",
+      "source": "download",
+      "target": "store",
+      "data": {
+        "title": "Переход между страницами",
+        "kind": "route",
+        "known": "Есть сохранённое основание связи.",
+        "source": "sources/attribution-example.md"
+      }
+    },
+    {
+      "id": "article--bot",
+      "source": "article",
+      "target": "bot",
+      "data": {
+        "title": "Переход между страницами",
+        "kind": "route",
+        "known": "Есть сохранённое основание связи.",
+        "source": "sources/attribution-example.md"
+      }
+    },
+    {
+      "id": "store--app",
+      "source": "store",
+      "target": "app",
+      "data": {
+        "title": "Переход между страницами",
+        "kind": "route",
+        "known": "Есть сохранённое основание связи.",
+        "source": "sources/attribution-example.md"
+      }
+    }
+  ]
+}

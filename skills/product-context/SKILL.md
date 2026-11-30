@@ -1,6 +1,6 @@
 ---
 name: product-context
-description: Save new product materials and facts with exact sources, update the product profile and reconcile supplied evidence with existing context. Use for "add context", "save this material", "here is new data" or "accept these results". Read-only status and next-step questions belong to product-status.
+description: Save existing screens, states and components to the Design board, save new product materials and facts with exact sources, update the product profile and reconcile supplied evidence with existing context. Use for "add context", "save this material", "here is new data" or "accept these results". Read-only status and next-step questions belong to product-status.
 user-invocable: true
 ---
 
@@ -14,6 +14,8 @@ Read [CONTRACT.md](../CONTRACT.md), [GRAPH.md](../GRAPH.md) and
 product folder or home directory, or use a toolkit checkout. Resolve `<tools>`
 to its absolute path; `<workspace>` is always the selected product folder.
 A shared installation does not require a local copy in each product.
+
+When asked to add an existing screen, its states or its components to the product library, follow [Save an existing screen to the Design board](references/design-board.md).
 
 ## Save and reconcile
 

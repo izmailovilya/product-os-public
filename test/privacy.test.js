@@ -81,3 +81,13 @@ test('compiled graph labels include English keyboard announcements without escap
   assert.doesNotMatch(bundle,/[А-Яа-яЁё]|\\u04[0-9a-f]{2}/i)
   assert.match(bundle,/Graph moved:/)
 })
+
+test('the distributed competitor reader uses workspace wording without the local research glossary', async () => {
+  for (const dir of ['public', 'locales/ru']) {
+    const shipped = fs.readFileSync(path.join(root, 'bin/console', dir, 'competitor-preview.js'), 'utf8')
+    assert.match(shipped, /const readingTranslations = \{\}/)
+  }
+  const {competitorText} = await import('../bin/console/public/competitor-preview.js')
+  assert.equal(competitorText('Customer wording'), 'Customer wording')
+  assert.equal(competitorText('Слова клиента'), 'Слова клиента')
+})

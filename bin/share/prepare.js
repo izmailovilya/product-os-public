@@ -107,7 +107,7 @@ async function prepare(workspace, { access, name, includeSources, changeAccess =
       root = path.join(temp, 'public-runtime'); require(exporter).exportPublic(root)
     }
     const { createConsoleServer, listen } = require(path.join(root, 'bin/console/server'))
-    app = await createConsoleServer({ workspace: copy, repoRoot: root, bbPath: false, claudePath: false, codexPath: false, chromeAgent: false })
+    app = await createConsoleServer({ workspace: copy, repoRoot: root, language: 'en', bbPath: false, claudePath: false, codexPath: false, chromeAgent: false })
     const address = await listen(app.server), base = `http://127.0.0.1:${address.port}`
     const { routeKey } = await import(pathToFileURL(path.join(__dirname, 'auth.mjs')))
     const add = (url, bytes, headers = {}, status = 200) => {
@@ -119,11 +119,6 @@ async function prepare(workspace, { access, name, includeSources, changeAccess =
     const publicDirectory = path.join(root, 'bin/console/public')
     regularTree(publicDirectory, (file, relative) => {
       let bytes = fs.readFileSync(file)
-      if (relative === 'app.js') {
-        const original = bytes.toString('utf8'), changed = original.replace(/^setInterval\(\(\)=>\{if\(!document.hidden\)refresh\(\)\},4000\)\s*$/m, '')
-        if (original === changed) throw new Error("The Public update scheme has changed. Check the snapshot adapter.")
-        bytes = Buffer.from(changed)
-      }
       const extension = path.extname(relative).toLowerCase()
       const mime = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif' }[extension] || 'text/plain; charset=utf-8'
       add('/' + relative, bytes, { 'content-type': mime })
@@ -139,11 +134,22 @@ async function prepare(workspace, { access, name, includeSources, changeAccess =
       let value
       if (response.headers.get('content-type')?.includes('application/json')) { value = JSON.parse(bytes); if (transform) value = transform(value); bytes = Buffer.from(JSON.stringify(value)) }
       if (route === '/') {
-        let html = bytes.toString('utf8')
+        let html = bytes.toString('utf8').replace('<html ', '<html data-share-snapshot ')
         html = html.replace(/<script type="application\/json" id="productOsBootstrap">[\s\S]*?<\/script>/, '')
+        for (const [,asset] of html.matchAll(/(?:src|href)="(\/assets\/[^"]+\?[^"]+)"/g)) {
+          const stored = routes[asset.split('?')[0]]
+          if (stored) routes[routeKey(asset)] = stored
+        }
+        // The read-only worker permits same-origin scripts under its CSP.
+        html = html.replace(/<script>([\s\S]*?)<\/script>/g, (_tag, source) => {
+          const url = '/_share/bootstrap-' + digest(Buffer.from(source)) + '.js'
+          add(url, Buffer.from(source), {'content-type':'text/javascript; charset=utf-8'})
+          return '<script src="' + url + '"></script>'
+        })
         html = html.replace('</head>', '<link rel="stylesheet" href="/_share/login.css"></head>').replace('<script type="module" src="/app.js"></script>', '<script src="/_share/client.js"></script><script type="module" src="/app.js"></script>')
         const date = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(info.createdAt))
-        html = html.replace('<nav class="public-navigation"', `<div class="share-status"><p>Photo from ${date}</p><p>View only · ${access === 'password' ? "Password access" : "Open access"}</p>${access === 'password' ? "<form method=\"post\" action=\"/_share/logout\"><button class=\"os-button os-button-secondary\" type=\"submit\">Exit</button></form>" : ''}</div><nav class="public-navigation"`)
+        const status = `<div class="share-status"><p>Snapshot from ${date}</p><p>View only · ${access === 'password' ? 'Password access' : 'Open access'}</p>${access === 'password' ? '<form method="post" action="/_share/logout"><button class="os-button os-button-secondary" type="submit">Exit</button></form>' : ''}</div>`
+        html = html.replace('<div class="atlas-nav-brand">', () => status + '<div class="atlas-nav-brand">')
         bytes = Buffer.from(html)
       }
       const headers = {}
@@ -154,8 +160,11 @@ async function prepare(workspace, { access, name, includeSources, changeAccess =
     }
     await capture('/')
     // Alias the only index to the same stamped snapshot, not the raw static shell.
-    routes['/index.html'] = routes['/']
+    routes['/index.html'] = routes['/atlas'] = routes['/']
     const snapshot = await capture('/api/snapshot', { transform: value => cleanSnapshot(value, info) })
+    for (const view of ['product','jobs','segments','competitors','library','identity','context','reports']) {
+      await capture('/api/snapshot?view=' + view, {transform: value => cleanSnapshot(value,info)})
+    }
     const productIds = snapshot.graph.nodes.filter(node => node.type === 'product').map(node => node.id)
     const query = (route, params) => route + '?' + new URLSearchParams(params)
     for (const productId of productIds) {
@@ -165,6 +174,12 @@ async function prepare(workspace, { access, name, includeSources, changeAccess =
         const params = { productId, ...(profile ? { profile } : {}) }
         const data = profile ? await capture(query('/api/product-identity', params)) : identity
         for (const file of data?.profile?.files || []) if (file.available) for (const download of [null, '1']) await capture(query('/api/product-identity/file', { ...params, file: file.id, ...(download ? { download } : {}) }), { optional: true, sourcePath: file.path })
+      }
+      const elements = await capture(query('/api/product-elements', {productId}))
+      for (const row of elements.elements || []) {
+        const image = (media, step) => media && capture(query('/api/product-elements/image', {productId,element:row.id,...(step?{step}:{})}), {optional:true,sourcePath:media.path})
+        await image(row.preview)
+        for (const step of row.steps || []) await image(step.media,step.id)
       }
       const references = await capture(query('/api/product-references', { productId }))
       const libraries = [null, ...(references.libraries || []).map(row => row.id)]

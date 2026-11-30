@@ -1,0 +1,48 @@
+/* Competition type → solution category → named solution. Category overviews have
+   their own compact presentation and never borrow an individual product's ship. */
+.hangar-count{overflow-wrap:anywhere}
+.hangar-group-title{grid-column:1;grid-row:1;margin:0;min-width:0}
+/* One state marker per group, in the shared disclosure language: no repeated
+   "Свернуть раздел" label and no fake link that is not a control. The marker is
+   decoration; the native expanded state carries the state to assistive tools. */
+.hangar-group>summary{align-items:center}
+.hangar-group-marker{grid-column:2;grid-row:1;justify-self:end;align-self:center;font:500 var(--os-h3)/1 var(--os-heading-font);color:var(--os-text)}
+.hangar-group-marker::after{content:'+'}
+.hangar-group[open] .hangar-group-marker::after{content:'−'}
+.hangar-mentioned{display:flex;flex-wrap:wrap;align-items:center;gap:var(--os-space-1) var(--os-space-2)}
+/* The map view opens with a section heading; it needs the same space from the
+   notice above as a group heading has in the list view. */
+#galaxyHangar .promise-map{margin-top:var(--os-space-2)}
+.galaxy-hangar{scroll-padding-top:82px}
+@media(max-width:767px){.galaxy-hangar{scroll-padding-top:148px}}
+
+/* Compact catalog controls use the shared fields, buttons and text links. */
+.catalog-tools{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:var(--os-space-1);margin-bottom:var(--os-space-2)}
+.catalog-tools .catalog-search{flex:1 1 15rem}
+.catalog-search>span,.catalog-sort>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.catalog-filter{position:relative}
+.catalog-popover{position:absolute;z-index:5;right:0;top:100%;display:grid;gap:var(--os-space-2);width:min(22rem,100vw - 3rem);box-sizing:border-box;padding:var(--os-space-2);background:var(--os-surface);border:1px solid var(--os-control);border-radius:var(--os-card-radius);box-shadow:var(--os-shadow-pop);max-height:60vh;overflow:auto}
+.catalog-popover[hidden]{display:none}
+.catalog-metric,.catalog-payment{min-width:0;overflow-wrap:anywhere}
+.catalog-metric{display:grid;align-content:start;gap:var(--os-space-2)}
+.catalog-shot{display:block;max-width:100%;max-height:22rem;margin-inline:auto;object-fit:contain}
+.catalog-material{display:block;overflow-x:auto;max-width:100%;color:var(--os-text);font:400 var(--os-body)/1.6 var(--os-font)}
+.catalog-material img{max-width:100%;height:auto}
+.catalog-material table{border-collapse:collapse}
+.catalog-material td{padding:var(--os-space-1);vertical-align:top;border-bottom:1px solid var(--os-line)}
+#hangarFilterPanel{position:relative;z-index:2;container-type:inline-size}
+@container(max-width:38rem){
+ .catalog-tools .catalog-search{flex-basis:100%}
+ .catalog-filter{position:static}
+ .catalog-popover{left:0;right:auto;max-width:100%}
+}
+[data-filter-chips]{display:flex;flex-wrap:wrap;align-items:center;gap:var(--os-space-1) var(--os-space-3)}
+.catalog-payment p{margin:var(--os-space-1) 0 0}
+.catalog-platforms{border:0;padding:0;margin:0;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));column-gap:var(--os-space-3)}
+.catalog-platforms legend{color:var(--os-muted);font:500 var(--os-label)/1.5 var(--os-font)}
+.catalog-audience-line small{display:block;font:400 var(--os-label)/1.5 var(--os-font)}
+.catalog-sort{max-width:100%}
+@container(max-width:38rem){
+ .catalog-tools .catalog-sort{flex:1 1 0;min-width:0}
+ .catalog-tools .catalog-sort:has(option:checked:not([value="name"])){flex-basis:15rem}
+}

@@ -62,9 +62,14 @@ its own context and materials; several products can share one installation.
 Repeating setup preserves existing materials and user instructions. The console
 listens on localhost.
 
-The console has five sections: **Product**, **Segments**, **Job map**,
-**Competitors** and **Library**. Research reports are linked from products and
-segments. The library contains brand identities and reference collections.
+The console has five sections: **Product**, **Segments**, **Competitors**,
+**Job map** and **Library**. Research reports are linked from products and
+segments. The local library opens the Design board with the product's identity
+and saved elements. Reference collections have their own tab. To document an existing
+screen, ask your agent to open it, record its observed states and components, and
+add them to Product library → Design with their sources.
+The interface defaults to English. Set `PRODUCT_OS_LANG=ru` before starting
+the local console to use Russian. Saved material keeps its original language.
 Ask your agent to add or update the saved context; the console displays it.
 BB is not required.
 

@@ -6,13 +6,19 @@ in Codex or Claude Code in the product folder.
 ## Sections
 
 Main menu: Product, Segments, Job map, Competitors, Library.
-Research is available from the product and segment pages. The library contains
-identity and references. Documents and sources are opened and returned to the console.
+Research is available from the product and segment pages. The local library
+uses the full Atlas Design board and element reader for the product's identity
+and saved elements. References have their own tab. Existing identity
+bookmarks open Design and retain the selected version.
 
 ## Common components
 
-Colors and sizes are set to `bin/console/public/ui-tokens.css`, fonts are set to
-`fonts.css`. The components are located in `ui-components.js` and `ui-components.css`.
+Edit `bin/console/public/ui-tokens.css` to change the theme across the console.
+For example, `--os-selection-bg` sets the background of a selected navigation
+item and `--os-selection-marker` sets its accent. Update `--os-heading-font`
+to change the heading family. Local font files are loaded by `fonts.css`.
+Shared components live in `ui-components.js` and `ui-components.css`. Pages
+that need a different arrangement can reuse these components in their own layout.
 Pages use common headings, open sections, lists and text links.
 One main heading per page; the result has substantive restrictions.
 Sources retain their own links. The guess is not indicated as success.

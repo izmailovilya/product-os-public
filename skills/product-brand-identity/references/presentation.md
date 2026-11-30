@@ -17,6 +17,13 @@ spread the compositional technique this way. Write the desired output in the usu
 report; no additional data schema or separate approval is needed.
 - Be the first to show a complete image: the existing sign/name, the desired description and
 characteristic graphics. Brand colors act inside the visuals and do not change the shell.
+- Before the first handoff, open Product library → Design → Brand identity through normal Atlas
+  navigation after registering the profile. Verify that the intended version appears.
+  When the only logo is a square icon, show the product name beside or below it.
+  Use a screenshot of the actual product and check that its labels are readable on
+  wide and narrow screens. Compare the opening view with the chosen reference for
+  logo scale, whitespace and legibility. If a small screenshot looks stretched,
+  capture it at higher resolution or show it at its native size.
 - Choose a sequence based on the material: sign, character, color, font, voice,
 composition and media - possible topics. The title explains the content.
 - Link the image, caption and rule. Each required action has a source

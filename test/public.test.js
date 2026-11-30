@@ -20,20 +20,18 @@ test('only the public skills and reviewed files ship', () => {
     assert.equal(createHash('sha256').update(fs.readFileSync(path.join(root,file.path))).digest('hex'),file.sha256,file.path)
   }
   for(const excluded of ['bin/article','bin/landing-review','bin/research-brief/service.js','evals','WORKSPACES.md',
-    'COMMUNICATIONS.md','skills/COMMUNICATIONS.md','bin/console/communications.js','bin/graph/communications.js','bin/graph/communications-legacy.js',
-    'bin/console/public/communications.js','bin/console/public/communications.css','bin/console/public/channel-content.js','bin/console/public/communication-job-graph.js',
-    'bin/console/public/atlas.html','bin/console/public/atlas.js','bin/console/public/design-system.html','bin/console/public/design-system-catalog.js',
-    'bin/console/public/product-elements.js',
-    'bin/console/public/assets/fonts/inter','bin/console/public/assets/strategic-job-example.json',
+    'COMMUNICATIONS.md','skills/COMMUNICATIONS.md','bin/graph/communications.js',
   ])assert.equal(fs.existsSync(path.join(root,excluded)),false,excluded)
   assert.equal(JSON.parse(fs.readFileSync(path.join(root,'package.json'))).files.includes('COMMUNICATIONS.md'),false)
 })
 
-test('retired routes and graph operation are unavailable without changing legacy data',async t=>{
+test('hidden sections read the same workspace while unavailable actions preserve legacy data',async t=>{
   const dir=temporary(t);init(dir)
   const graphFile=path.join(dir,'research-graph.json'),graph=JSON.parse(fs.readFileSync(graphFile))
   graph.nodes.push({id:'old-channel',type:'channel',label:'Legacy channel',status:'hypothesis',data:{}})
   fs.writeFileSync(graphFile,JSON.stringify(graph,null,2)+'\n')
+  const roadmap={goal:'Check repeat use',outcomes:[],cards:[{id:'retention',title:'Inspect the first week'}]}
+  fs.writeFileSync(path.join(dir,'atlas-roadmap.json'),JSON.stringify(roadmap))
   const before=fs.readFileSync(graphFile)
   assert.throws(()=>require('../bin/graph/writer').applyOperations(dir,{schemaVersion:1,source:'cleanup-test',expectedRevision:graph.revision,operations:[{op:'communication',type:'channel',label:'Unexpected'}]}),/not included/)
   assert.throws(()=>require('../bin/graph/writer').applyOperations(dir,{schemaVersion:1,source:'cleanup-test',expectedRevision:graph.revision,operations:[{op:'node',node:{id:'new-channel',type:'channel',label:'Unexpected'}}]}),/not included/)
@@ -42,12 +40,40 @@ test('retired routes and graph operation are unavailable without changing legacy
   t.after(()=>new Promise(resolve=>app.server.close(resolve)))
   const address=await listen(app.server),base=`http://127.0.0.1:${address.port}`
   const snap=await(await fetch(base+'/api/snapshot')).json()
-  assert.equal(Object.hasOwn(snap,'communications'),false)
-  assert.equal(snap.graph.nodes.some(node=>node.id==='old-channel'),false)
+  assert.ok(snap.communications.nodes.some(node=>node.id==='old-channel'))
+  const savedRoadmap=await (await fetch(base+'/api/atlas-roadmap')).json()
+  assert.deepEqual(savedRoadmap.cards,roadmap.cards)
+  for (const route of ['attribution-map','atlas-roadmap','product-jobs?productId=product','hypotheses','user-behavior','search-optimization','research-briefs?view=reading']) {
+    const response=await fetch(base+'/api/'+route)
+    assert.equal(response.status,200,route)
+    assert.match(response.headers.get('content-type'), /application\/json/,route)
+  }
   assert.ok(snap.graph.nodes.some(node=>node.type==='product'))
-  for(const file of ['/communications.js','/communications.css','/channel-content.js','/communication-reading.css','/communication-job-graph.js','/atlas-content','/design-system','/product-elements.js','/api/product-elements'])assert.equal((await fetch(base+file)).status,404,file)
+  for(const file of ['/communications.js','/communications.css','/channel-content.js','/communication-reading.css','/communication-job-graph.js','/atlas-content','/design-system'])assert.equal((await fetch(base+file)).status,200,file)
+  assert.equal((await fetch(base+'/product-elements.js')).status,200)
+  const elements=await(await fetch(base+'/api/product-elements?productId=product')).json()
+  assert.equal(elements.state,'unregistered')
+  assert.deepEqual(elements.elements,[])
   assert.equal((await fetch(base+'/api/communications',{method:'POST',headers:{'content-type':'application/json','x-product-os-token':snap.csrfToken},body:JSON.stringify({expectedRevision:graph.revision})})).status,404)
   assert.deepEqual(fs.readFileSync(graphFile),before)
+})
+
+test('the same Public build serves English and Russian console assets',async t=>{
+  const dir=temporary(t)
+  init(dir)
+  const {createConsoleServer,listen}=require('../bin/console/server')
+  for(const language of ['en','ru']){
+    const app=await createConsoleServer({workspace:dir,repoRoot:root,language,bbPath:false,claudePath:false,chromeAgent:false})
+    try{
+      const address=await listen(app.server),base=`http://127.0.0.1:${address.port}`
+      const index=await(await fetch(base+'/atlas')).text()
+      const segments=await(await fetch(base+'/segment-collection.js')).text()
+      assert.match(index,new RegExp('lang="'+language+'"'))
+      assert.match(index,/src="\/galaxy-hangar.js"|id="galaxyHangar"/)
+      assert.match(segments,language==='ru'?/Задачи и ценность/:/Jobs and product value/)
+      assert.equal((await fetch(base+'/assets/brand/favicon.svg')).status,200)
+    }finally{await new Promise(resolve=>app.server.close(resolve))}
+  }
 })
 
 test('updating removes only an unchanged retired shared document owned by Public',t=>{
@@ -213,6 +239,12 @@ test('installed Public can prepare and preview a standalone read-only sharing bu
   const response=await fetch(app.url+'/api/snapshot')
   assert.equal(response.status,200)
   assert.equal((await response.json()).sharedSnapshot.access,'open')
+  for(const view of ['segments','competitors','product','jobs']){
+    const snapshot=await(await fetch(app.url+'/api/snapshot?view='+view)).json()
+    assert.equal(snapshot.snapshotView,view)
+    assert.equal(snapshot.sharedSnapshot.access,'open')
+    assert.equal(Object.hasOwn(snapshot,'csrfToken'),false)
+  }
   assert.equal((await fetch(app.url+'/api/launch',{method:'POST'})).status,405)
   assert.equal(fs.existsSync(path.join(workspace,'.agents/product-os-tools/SHARING.md')),true)
 })
@@ -341,7 +373,7 @@ test('native job map round-trips through the public reader with a saved offering
   assert.equal(reading.map.jobs['job-plan'].full.contribution,"Stores context and solutions with sources.")
   assert.equal(reading.map.jobs['job-plan'].public.state,'unknown')
   const rejected=JSON.parse(mapBytes.toString());rejected.scope.edition='free'
-  assert.throws(()=>require('../bin/console/strategic-jobs').validateMap(rejected),/Incorrect .* structure/)
+  assert.throws(()=>require('../bin/console/strategic-jobs').validateMap(rejected),/Incorrect .* structure|Некорректная структура карты работ/)
 })
 
 test('focused research persists with the evidence op and reaches the console report list',async t=>{

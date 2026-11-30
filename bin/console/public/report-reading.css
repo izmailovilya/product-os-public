@@ -7,3 +7,17 @@ body.atlas-document { margin: 0; overflow-wrap: anywhere; }
 .atlas-document :is(td,th) { min-width: 10rem; }
 .atlas-document :is(pre,code) { font-family: ui-monospace, SFMono-Regular, monospace; }
 .atlas-document blockquote { margin-inline: 0; padding: var(--os-space-2); }
+
+.report-search { max-width: 34rem; }
+#reportFilters [data-report-reset] { margin-block-end: var(--os-space-2); }
+.report-browser { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); gap: var(--os-space-4); align-items: start; min-width: 0; }
+.report-results { display: grid; gap: var(--os-space-1); min-width: 0; }
+.report-select-copy { display: grid; gap: calc(var(--os-space-1) / 2); min-width: 0; }
+.atlas-console .report-select .report-title { font: 600 var(--os-body)/1.5 var(--os-font); }
+.report-select .report-meta, .report-preview .report-meta { margin: 0; white-space: normal; overflow: visible; text-overflow: clip; }
+.report-preview h2 { margin: 0 0 var(--os-space-1); font: 600 var(--os-h2)/1.35 var(--os-heading-font); overflow-wrap: anywhere; }
+.report-preview>.report-meta { margin: 0 0 var(--os-space-2); }
+.report-summary p { margin: 0; max-width: 68ch; }
+.report-preview .mention-chips { margin-block: var(--os-space-2); }
+.report-preview .report-actions { margin-block-start: var(--os-space-2); }
+.report-more { margin-block-start: var(--os-space-1); }

@@ -63,6 +63,8 @@ status. Groups need not be legally exclusive: one person can have distinct pract
 
 ## Segment: a recognizable practice with a useful boundary
 
+Read the proposed card titles together with the descriptions hidden. Could the owner identify each audience and distinguish nearby groups? Use a recognizable role plus an observable circumstance when the role alone is ambiguous. Keep the desired outcome in the job field. Preserve the scope of the evidence when choosing the title.
+
 **S1 — WHO before job.** Name a person or organization and describe what they actually
 do or could coherently do. Recognition must be usable in recruitment: inclusion and
 exclusion signs, including a plausible near neighbor. "People with heavy checking

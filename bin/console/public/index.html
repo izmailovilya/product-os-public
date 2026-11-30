@@ -1,53 +1,183 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><style>.atlas-navigation .atlas-nav-button:not(:is(#atlasProductToggle,#galaxyMapToggle,#galaxyFleetToggle,#atlasLibraryToggle,#atlasJobsToggle)), .atlas-navigation .atlas-nav-pages:not(:has(:is(#atlasProductToggle,#galaxyMapToggle,#galaxyFleetToggle,#atlasLibraryToggle,#atlasJobsToggle))){display:none!important}</style><script>
+    function publicBookmark() {
+      const [path,query] = location.hash.slice(1).split('?')
+      const target = !path ? 'product' : {"segments":"map","competitors":"hangar","materials":"library/documents","research":"reports"}[path]
+      if (typeof target === 'string') history.replaceState(history.state,'','#'+target+(query?'?'+query:''))
+    }
+    publicBookmark()
+    addEventListener('hashchange',publicBookmark)
+  </script>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="light">
+  <script>
+    // Start the data read while styles and interface modules are downloading.
+    // app.js consumes this response once; abandoned routes are revalidated there.
+    window.productOsSnapshotView = route => {
+      const path = (route || 'overview').split('?')[0]
+      if (['overview', 'hypotheses', 'product/goals', 'product', 'product/overview', 'product/terms'].includes(path)) return 'product'
+      if (['library', 'library/design', 'library/identity'].includes(path)) return 'identity'
+      if (/^(?:library|product)\/elements(?:\/|$)/.test(path)) return new URLSearchParams(route.split('?')[1]).get('documents') === '1' ? 'library' : 'jobs'
+      if (/^(?:library|product)\/(?:documents|references|materials)(?:\/|$)/.test(path)) return 'library'
+      if (path === 'signals') return 'communications'
+      if (path === 'map') return 'segments'
+      if (path === 'hangar') return 'competitors'
+      if (['reports','skills'].includes(path)) return path
+      if (/^(?:communications|channel|material)(?:\/|$)/.test(path)) return 'communications'
+      return /^(?:jobs|product-jobs|behavior|attribution|search-optimization|person|people|research-brief)(?:\/|$)/.test(path) || path === 'product/jobs' ? 'jobs' : 'context'
+    }
+    ;(() => {
+      const view = window.productOsSnapshotView(location.hash.slice(1))
+      const url = '/api/snapshot' + (view ? '?view=' + view : '')
+      const abort = new AbortController()
+      const response = fetch(url, {signal: abort.signal})
+      response.catch(() => {})
+      window.__productOsInitialSnapshot = {url, response, abort}
+    })()
+  </script>
   <title>Product OS</title>
   <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/brand/app-icon-180.png">
+  <meta name="theme-color" content="#f7f4ed">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/dossier-refinement.css">
+  <link rel="stylesheet" href="/hangar-refinement.css">
+  <link rel="stylesheet" href="/communications.css">
+  <link rel="stylesheet" href="/research.css">
+  <link rel="stylesheet" href="/readability.css">
+  <link rel="stylesheet" href="/atlas.css">
+  <link rel="stylesheet" href="/atlas-shell.css">
   <link rel="stylesheet" href="/design-system.css">
   <link rel="stylesheet" href="/ui-components.css">
-  <link rel="stylesheet" href="/assets/job-flow.css">
-  <link rel="stylesheet" href="/product-library.css">
-  <link rel="stylesheet" href="/product-references.css">
-  <style>
-    *{box-sizing:border-box}html,body{margin:0;min-height:100%}[hidden]{display:none!important}
-    .public-shell{display:grid;grid-template-columns:15rem minmax(0,1fr);min-height:100dvh}
-    .public-sidebar{position:sticky;top:0;height:100dvh;padding:1.75rem 1rem;background:var(--os-sidebar);border-right:1px solid var(--os-line);overflow:auto}
-    .public-sidebar .os-brand{padding:0 .75rem}.public-workspace{padding:1.25rem .75rem;margin:1.25rem 0;border-block:1px solid var(--os-line);color:var(--os-muted);overflow-wrap:anywhere}
-    .public-navigation{display:flex;flex-direction:column;gap:.5rem}.public-navigation a{display:block;padding:.75rem;min-height:var(--os-target);border:1px solid transparent;border-radius:var(--os-radius);color:var(--os-text);text-decoration:none}
-    .public-navigation a:hover{background:var(--os-hover)}.public-navigation a[aria-current=page]{background:var(--os-selected);border-color:var(--os-control);color:var(--os-accent)}
-    .public-main{min-width:0;padding:clamp(1.25rem,3vw,3rem);overflow-wrap:anywhere}.public-main>section{max-width:76rem;margin:auto}
-    .public-main h1{font:600 var(--os-h1)/1.2 var(--os-heading-font)}.public-main h2{font:600 var(--os-h2)/1.3 var(--os-heading-font)}
-    .public-main :is(p,li){max-width:72ch}.public-main a:not(.os-button){color:var(--os-accent)}.public-main :is(p,ul){margin-block:.5rem 1rem}
-    .public-records{display:grid;gap:1.5rem}.public-source{color:var(--os-muted);font-size:var(--os-label)}
-    .public-document{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
-    .public-feedback:not(:empty){margin-bottom:1.5rem}.public-skip{position:fixed;left:1rem;top:-10rem;z-index:10;padding:1rem;background:var(--os-surface);color:var(--os-accent)}.public-skip:focus{top:1rem}
-    button,input,select{font:inherit}a:focus-visible,button:focus-visible{outline:3px solid var(--os-accent);outline-offset:3px}
-    @media(max-width:767px){.public-shell{display:block}.public-sidebar{position:relative;height:auto;padding:1rem;border-right:0;border-bottom:1px solid var(--os-line)}.public-sidebar .os-brand{padding:0}.public-workspace{padding:.5rem 0;margin:.5rem 0;border:0}.public-navigation{flex-direction:row;flex-wrap:wrap;gap:.25rem}.public-navigation a{flex:1 1 8rem}.public-main{padding:1.25rem}}
-  </style>
-</head>
+  <link rel="stylesheet" href="/competitor-reading.css">
+  <link rel="stylesheet" href="/communication-reading.css">
+  <link rel="stylesheet" href="/research-reading.css">
+<link rel="stylesheet" href="/assets/job-flow.css?v=20261030-attribution"><link rel="stylesheet" href="/research-brief.css">
+<link rel="stylesheet" href="/product-work.css">
+<link rel="stylesheet" href="/product-references.css"><link rel="stylesheet" href="/product-elements.css"><link rel="stylesheet" href="/product-jobs.css"><link rel="stylesheet" href="/product-library.css"><link rel="stylesheet" href="/hypotheses.css"><link rel="stylesheet" href="/assets/user-signals.css"><link rel="stylesheet" href="/search-optimization.css"></head>
 <body class="atlas-console">
-  <a class="public-skip" href="#publicContent">Skip to content</a>
-  <div class="public-shell">
-    <aside class="public-sidebar">
-      <div class="os-brand" role="img" aria-label="Product OS"><img src="/assets/brand/mark-ink.svg" width="32" height="32" alt=""><span aria-hidden="true">Product OS</span></div>
-      <p class="public-workspace" id="productName">Loading product…</p>
-      <nav class="public-navigation" aria-label="Main navigation">
-        <a href="#product" data-page="product">Product</a>
-        <a href="#segments" data-page="segments">Segments</a>
-        <a href="#jobs" data-page="jobs">Job map</a>
-        <a href="#competitors" data-page="competitors">Competitors</a>
-        <a href="#library/identity" data-page="library">Library</a>
-      </nav>
-    </aside>
-    <main class="public-main" id="publicContent" tabindex="-1">
-      <div class="public-feedback" id="publicFeedback" aria-live="polite"></div>
-      <section id="publicPage" aria-busy="true"><h1>Product</h1><p role="status">Loading data…</p></section>
+  <a class="os-skip-link" href="#atlasPageOutlet">Skip to content</a>
+  <nav class="atlas-navigation" aria-label="Main navigation" data-menu-open="false">
+    <div class="atlas-nav-brand">
+      <div class="atlas-brand-lockup">
+        <div class="os-brand" role="img" aria-label="Product OS"><img src="/assets/brand/mark-ink.svg" width="32" height="32" alt=""><div class="os-brand-copy"><span aria-hidden="true">Product OS</span><p id="productName" class="os-secondary-text" aria-label="Workspace">Loading product…</p></div></div>
+        <div class="atlas-workspace-meta"><button type="button" id="snapshotRefreshNotice" class="atlas-refresh-status" data-retry-snapshot inert>Данные на 00:00</button></div>
+      </div>
+      <button id="atlasMenuToggle" class="atlas-menu-toggle" type="button" aria-expanded="false" aria-controls="atlasNavigationItems"><span id="atlasCurrentSection" class="atlas-menu-current">Overview</span><span class="atlas-menu-label">Menu</span><span class="atlas-menu-chevron" aria-hidden="true"></span></button>
+    </div>
+    <div class="atlas-nav-menu" id="atlasNavigationItems">
+      <div class="atlas-nav-pages">
+        <button type="button" id="tab-overview" class="atlas-nav-button os-selection-item" data-tab="overview" aria-controls="view-overview"><svg class="atlas-nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h18v16H3z M3 10h18 M10 10v10"/></svg><span>Overview</span></button>
+      </div>
+      <div class="atlas-nav-pages" role="group" aria-label="Product context">
+        <span class="atlas-nav-label" aria-hidden="true">Product context</span>
+        <button type="button" id="atlasProductToggle" class="atlas-nav-button os-selection-item" aria-pressed="false"><svg class="atlas-nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10"/></svg><span>Product</span></button>
+        <button type="button" id="galaxyMapToggle" class="atlas-nav-button os-selection-item" aria-pressed="false"><svg class="atlas-nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 8a3 3 0 106 0 3 3 0 10-6 0 M2 20v-2a6 6 0 0112 0v2 M16 6a3 3 0 010 6 M16 15a5 5 0 015 5"/></svg><span>Segments</span></button>
+        <button type="button" id="galaxyFleetToggle" class="atlas-nav-button os-selection-item" aria-pressed="false"><svg class="atlas-nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 21V8l7-3v16 M11 11l8-3v13 M2 21h20"/></svg><span>Competitors</span></button>
+        <button type="button" id="atlasLibraryToggle" class="atlas-nav-button os-selection-item" aria-pressed="false"><svg class="atlas-nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h8v15H3z M14 6l5-1 3 14-5 1z"/></svg><span>Product library</span></button>
+        <button type="button" id="atlasProductJobsToggle" class="atlas-nav-button os-selection-item" aria-pressed="false"><svg class="atlas-nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h6v5H3z M15 15h6v5h-6z M6 9v8h9"/></svg><span>User journey</span></button>
+      </div>
+      <div class="atlas-nav-pages" role="group" aria-label="Brainstorming">
+        <span class="atlas-nav-label" aria-hidden="true">Brainstorming</span>
+        <button type="button" id="atlasSignalsToggle" data-atlas-route="signals" class="atlas-nav-button os-selection-item" aria-pressed="false"><svg class="atlas-nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="5" cy="7" r="2.5"/><circle cx="5" cy="17" r="2.5"/><circle cx="18" cy="12" r="3"/><path d="m7.5 8 7.5 3m-7.5 5 7.5-3"/></svg><span>Сигналы пользователей</span></button>
+        <button type="button" id="atlasJobsToggle" class="atlas-nav-button os-selection-item" aria-pressed="false"><svg class="atlas-nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 3h5v5H4z M16 3h5v5h-5z M10 16h5v5h-5z M6 8v4h12V8 M12 12v4"/></svg><span>Job map</span></button>
+        <button type="button" id="atlasAttributionToggle" class="atlas-nav-button os-selection-item" aria-pressed="false"><svg class="atlas-nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6h9v4h7 M13 6v11h7 M17 7l3 3-3 3 M17 14l3 3-3 3"/></svg><span>Карта атрибуции</span></button>
+      </div>
+      <div class="atlas-nav-pages" role="group" aria-label="Tasks and reports">
+        <span class="atlas-nav-label" aria-hidden="true">Tasks and reports</span>
+        <button type="button" id="atlasSearchOptimizationToggle" data-atlas-route="search-optimization" class="atlas-nav-button os-selection-item" aria-pressed="false"><svg class="atlas-nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5M7 11l2-2 2 1 2-2"/></svg><span>Поисковая оптимизация</span></button>
+        <button type="button" id="tab-skills" class="atlas-nav-button os-selection-item" data-tab="skills" aria-controls="view-skills"><svg class="atlas-nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5h16v15H4z M8 11l2 2 5-5"/></svg><span>Задачи агентам</span></button>
+        <button type="button" id="tab-reports" class="atlas-nav-button os-selection-item" data-tab="reports" aria-controls="view-reports"><svg class="atlas-nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h10l4 4v14H5z M8 12h8 M8 16h6"/></svg><span>Отчёты</span></button>
+      </div>
+    </div>
+  </nav>
+  <div id="app" aria-busy="true">
+    <header class="topbar" hidden><button id="graphStatus" class="sync-status" type="button" aria-label="Состояние данных"><span class="status-dot"></span><span class="sync-copy">проверяю данные…</span></button><button type="button" data-research-all>Участники</button><button class="tab" type="button" data-tab="map">Карта</button></header>
+
+    <main id="atlasPageOutlet" tabindex="-1">
+      <div id="atlasRouteLoading" class="atlas-loading-pane" hidden></div>
+      <section id="view-map" class="view map-view" role="tabpanel" data-view="map">
+        <div id="mapEmpty" class="empty-state" hidden></div>
+        <div id="mapDesktop" class="map-desktop galaxy-shell">
+          <div id="galaxyViewport" class="galaxy-viewport atlas-enabled" data-mode="overview" data-zoom-band="middle">
+            <div class="product-scope-bar" hidden inert><label>Продукт <select id="productScope" aria-label="Продукт и направление"><option value="">Все продукты</option></select></label><button id="scopeParent" type="button" hidden>← К родительскому продукту</button><button id="manageProducts" type="button">Структура продуктов</button></div>
+            <section id="atlasReadingPage" class="atlas-content" aria-label="Исследование продукта" hidden><div id="main" tabindex="-1"><p role="status">Загружаем исследование…</p></div></section>
+            <section id="communicationsCenter" class="communications-center" aria-label="Центр связи" hidden></section>
+            <aside id="galaxyPanel" class="galaxy-panel" aria-label="Контекст карты" hidden></aside>
+            <section id="galaxyHangar" class="galaxy-hangar" hidden aria-label="Все конкуренты"></section>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-overview" class="view content-view os-work-page" role="tabpanel" data-view="overview" hidden inert></section>
+
+      <section id="view-reports" class="view content-view" role="tabpanel" data-view="reports" hidden inert>
+        <div data-page-header="reports"></div>
+        <div id="savedChecks"></div>
+        <div id="reportsList" class="reports-list"></div>
+      </section>
+
+      <section id="view-skills" class="view content-view" role="tabpanel" data-view="skills" hidden inert>
+        <div data-page-header="skills"></div>
+        <div class="task-panes" role="group" aria-label="Задачи агентам"><button type="button" aria-pressed="true" data-task-pane="catalog">Выбрать задачу</button><button type="button" aria-pressed="false" data-task-pane="history">План и запуски</button></div>
+        <div class="skill-groups">
+          <section id="agentTasks" hidden aria-labelledby="agentTasksTitle">
+            <h2 id="agentTasksTitle">План и запуски</h2><p>Открытые задачи из рабочего плана и история запусков агентов.</p>
+            <div id="todoList" class="todo-list"></div>
+          </section>
+          <div id="skillsList" class="skill-groups"></div>
+        </div>
+      </section>
     </main>
   </div>
-  <script defer src="/assets/job-flow.js"></script>
+
+  <dialog id="productStructureDialog" aria-labelledby="productStructureTitle"><section class="communications-center comm-structure-content"></section></dialog>
+
+  <div id="launchOverlay" class="overlay" hidden inert>
+    <div class="scrim" data-close="launch"></div>
+    <section class="launch-sheet os-dialog" role="dialog" aria-modal="true" aria-labelledby="launchTitle">
+      <header class="os-dialog-titlebar">
+        <h2 id="launchTitle" tabindex="-1"></h2>
+        <button class="icon-button" type="button" data-close="launch" aria-label="Закрыть"><span data-galaxy-icon="close"></span></button>
+      </header>
+      <div class="os-dialog-body">
+      <p id="launchOutput" class="reward-line"></p>
+      <dl id="launchMeta" class="os-facts"></dl>
+      <details class="prompt-details"><summary>Инструкция агенту <span data-galaxy-icon="chevronDown"></span></summary><pre id="launchPrompt"></pre></details>
+      <div id="launchContextFields"></div>
+      <p>Статус, результат и остановка будут доступны в разделе «Задачи агентам». Стоимость зависит от подключённого агента; консоль её не рассчитывает.</p>
+      <p id="duplicateWarning" class="warning" hidden></p>
+      </div><div class="os-dialog-footer">
+      <p id="launchError" class="error-box" role="alert" hidden></p>
+      <div id="launchPrimaryActions" class="sheet-actions"></div>
+      <button class="cancel-button" type="button" data-close="launch">Отмена</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="confirmOverlay" class="overlay" hidden inert>
+    <div class="scrim" data-close="confirm"></div>
+    <section class="confirm-box os-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <h2 id="confirmTitle">Остановить работу агента?</h2>
+      <p>Уже потраченные время и деньги не вернуть. История работы сохранится.</p>
+      <div class="confirm-actions"><button id="confirmYes" class="danger-button" type="button">Остановить</button><button class="ghost-button" type="button" data-close="confirm">Продолжить работу</button></div>
+    </section>
+  </div>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <script type="module" src="/console-runtime.js"></script>
+  <script type="module" src="/ui-components.js"></script>
+  <script type="module" src="/atlas-route.js"></script>
+  <script src="/communication-job-graph.js" defer></script>
+  <script type="module" src="/communications.js"></script>
   <script type="module" src="/app.js"></script>
+  <script src="/research-job-layout.js" defer></script><script src="/assets/job-flow.js?v=20261030-attribution" defer></script>
+  <script type="module" src="/research.js"></script>
+  <script type="module" src="/atlas-shell.js"></script>
+  <script type="module" src="/product-tabs.js"></script>
+  <script type="module" src="/atlas.js"></script>
+  <script type="module" src="/atlas-navigation.js"></script>
 </body>
 </html>

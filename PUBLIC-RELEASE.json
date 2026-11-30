@@ -1,6 +1,6 @@
 {
   "edition": "public",
-  "version": "0.2.5",
+  "version": "0.2.8",
   "skills": [
     "os-setup",
     "product-brand-identity",
@@ -11,12 +11,17 @@
     "product-segment-hypotheses",
     "product-status"
   ],
-  "sourceDigest": "0f15eb55eb144b363bc4c3fd4abaa49c036533b8434fea3a33349d164c6dd97f",
+  "sourceDigest": "9466e24ac26b701b705de5870fd7eaf27c1b72faaa1f64ae79f6672f8c0a160e",
   "files": [
     {
       "path": ".gitignore",
       "sha256": "cc561c939dce80b4c37566ba5624323b11258ba4b36f3045fd5aa8b57b728ce3",
       "origin": "public-edition"
+    },
+    {
+      "path": "bin/artifact-storage.js",
+      "sha256": "0a71a2d0262108f13b756a1c9b586341666158c5fd5509eae91d70f624f07adf",
+      "origin": "toolkit"
     },
     {
       "path": "bin/behaviour-identity.js",
@@ -34,6 +39,16 @@
       "origin": "toolkit"
     },
     {
+      "path": "bin/console/atlas-roadmap.js",
+      "sha256": "30ed09000fb4f8bef411aa3bdd60d2edd3e6cf3ee382fd1f002dd139bc440892",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/attribution-map.js",
+      "sha256": "47f8071921a5f1a5d539c4b9de04dee920b2227dac7a3102f96fbea875e0afba",
+      "origin": "toolkit"
+    },
+    {
       "path": "bin/console/audience-ideas.js",
       "sha256": "1b255bd22090c00cf59fac6562822782fe6df64fc95efdd6bb3e0c82ad92aef3",
       "origin": "toolkit"
@@ -44,13 +59,23 @@
       "origin": "public-edition"
     },
     {
+      "path": "bin/console/communications.js",
+      "sha256": "795d3533b9474846f6a71915edc90af72a4a7c828c8b4f7a633601d4885370d6",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/competitor-catalog.js",
+      "sha256": "68a5e71d32a4a8091bd5ae0191895a9a8cd78ad2c32f607c975f83725558ec93",
+      "origin": "toolkit"
+    },
+    {
       "path": "bin/console/competitor-compatibility.js",
-      "sha256": "6590147f1c67310e3be6e8a3b9cff8c7e4ac02938d46fa6963262b023850ba73",
+      "sha256": "276d7b219ff623e9ee398dd28cca37b89412cb7694da1b140306a66d5241c8d4",
       "origin": "toolkit"
     },
     {
       "path": "bin/console/competitor-kind.js",
-      "sha256": "b8a83ad34e2a634cecc4d852e604d70e6455a151f7db102eb4909d2f268918b2",
+      "sha256": "98395ca8da910f22415059f235618423eb2ff66ac7afffc2a87f593c65fcb82e",
       "origin": "toolkit"
     },
     {
@@ -60,7 +85,7 @@
     },
     {
       "path": "bin/console/customer-profile-sources.js",
-      "sha256": "3308cdd089838c5d4eae0ab91ecadd3f948103d8133277b970fe22aabe75b17d",
+      "sha256": "462f81ca832d6a032bc8f4161a31db3d717673da7f149d34d9cea9ffc5b65a89",
       "origin": "toolkit"
     },
     {
@@ -70,33 +95,263 @@
     },
     {
       "path": "bin/console/galaxy-model.js",
-      "sha256": "99046f472214e18e932fb9ae49645ba7d710f9aa5292602fe3fdd9707be0ff8a",
+      "sha256": "55b3c18da2e6de46871a54f001c8d9114cd695519706385dc87f6c5898475d1b",
       "origin": "toolkit"
     },
     {
+      "path": "bin/console/locales/ru/app.js",
+      "sha256": "a3a2f8c53199ef56a3a6c83ee99c6c8ab9bcfff1a5924821fa1451d8cfb5e92b",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/assets/atlas-overview.js",
+      "sha256": "03d2cb0b6a0f19c1a9f7d8cdf93cdd292b2322917864c2c07230a44217d2ab49",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/assets/job-flow.js",
+      "sha256": "5fcee81c5eb5ca55ab9b9e5160df7fb5837cbcec644b7f64d65197d2bea45641",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/assets/user-signals.js",
+      "sha256": "d438d3b788df03a49ea079b4380e0246e185c2285c33d3ce2e104a0628e89402",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/atlas-interface-catalog.js",
+      "sha256": "e8dc139501d30d5c6067e252077b9dd474ce719377c553026d631547e07af01e",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/atlas-interface-components.js",
+      "sha256": "379c4208aedb1a3a8debf1472a4803c88fc9306647656b23c42b7d524704c268",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/atlas-interface-examples.js",
+      "sha256": "a1d66bc3497f99a18a93837d1ce7662b786de0017be27f1fc2b02800fb551f62",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/atlas-interface-screens.js",
+      "sha256": "4e62b3187426f28f84b4a4643382fdd0c6344f812c341eefabca023457463b62",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/atlas-navigation.js",
+      "sha256": "1595e2d819609e0f76345ead061f930c12df086e23a8ba1e123fc63b7e387e59",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/atlas-shell.js",
+      "sha256": "40842f31fec112d3a82ad9d62eb1550db40085fe8448db646cf40f922078e0d6",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/atlas.js",
+      "sha256": "76b043cf020d0d6ea7bbac638b2c67107f40ba89e7d76cb2fc16021f2a950e47",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/communications.js",
+      "sha256": "89df12ac86b93939f7467daed83c8a1f23cf1b4a502d465273ab8cdce8c829a5",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/competitor-landing.js",
+      "sha256": "4ebb31bbd79dab3b59c672587c84f3550f9ae64098148ff1ba64f43c60a176b5",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/competitor-preview.js",
+      "sha256": "deef9109e7325d993c41acf9bd6c0f87d4fb96ade482e134d134fe0db1ee6389",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/customer-evidence.js",
+      "sha256": "9aff004d997b5f2b9b48306e66eed7e5251f1bf2ff34290c33dc626a68740ca3",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/design-system-catalog.js",
+      "sha256": "43a5ea14435272a0039f17a44ec748b5234d21500566dca7c0c807e737ed510e",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/dossier-content.js",
+      "sha256": "7eff301182a466122587b892bc144d02ae71e09478a84e12fd72ae1a9315b18c",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/galaxy-hangar.js",
+      "sha256": "fff9a61ac0eac2f1af24b9de5f2a6dad156cacb71f1e4a90fdee1a713ecfa48c",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/hypotheses.js",
+      "sha256": "48bec0974c5b02d828ae902ca3378db8dc7dce7f2c982c10ff1c47bbcd1d437e",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/identity-reading.js",
+      "sha256": "d4e57a366891212e8c949137d91b3f79f7902bf8be052ae5e2e4881c05af7114",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/index.html",
+      "sha256": "6d2b2ff2f9ffb6fc820d9ca216f3627cb4bb54e800cc83d27bba106562a27c70",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/product-design-board.js",
+      "sha256": "f5dc85dcb40fb77da64e17e1fcf64f6a915b2705f500c717ef1cc5f868411d65",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/product-elements.js",
+      "sha256": "f78d2357423129ce40411865016aea679f22e58de745b273600f0b3550d6b475",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/product-jobs.js",
+      "sha256": "dafa4205ef68e122df3f558ed18c7da790216601bfa8ae13efe15d82f2969910",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/product-library.js",
+      "sha256": "34f1ef6986ba564d3a6e58e1a86a7e1ff1ceb77ff9b4aab6d759e93682777cdd",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/product-references.js",
+      "sha256": "d31356b0931344ce93a39fa97a21132fe539f8932d39186efb89bb6e96bb1b30",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/product-tabs.js",
+      "sha256": "78effa9bc776a8621db978024d7727f5d59a8de968383fbeb69f6d143f55119b",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/product-work.js",
+      "sha256": "4dedc1f301b80452645c439550005959e0b3036d6948fb65834c55b6ff490f4b",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/read-resource.js",
+      "sha256": "83d6df0eb5731a6210481da08b0d1a4e14b9b49be52487a5b6bc2b653ac3eea0",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/report-reading.js",
+      "sha256": "b55cab6f47a40cd4ca1eac3810dcee80c3bfd40ca91248a691b954644afabb39",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/research-brief.js",
+      "sha256": "bb35c7b8ac45235a91d7f407637a944b7291e23875c67400398963ee7329d535",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/research.js",
+      "sha256": "cf4c59172ff478898ea5568b446bf5093a78d0475132b8ab21e07d0d6331661a",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/search-optimization.js",
+      "sha256": "fe27c9fd4af7733bd6d7727fbce8785f8d90c87e5052a7d13642f66fa2f1d656",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/segment-collection.js",
+      "sha256": "b0de242804a3df35d2a0409009df9fc336a68b14ee47fd988a52d0dd35686a00",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/segment-discovery.js",
+      "sha256": "1ff02b6556a9ddd2f6bce85a331c794a8576371f923f24b7a72cf54f7df161ec",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/segment-support.js",
+      "sha256": "3789601e4367a55486d62c13ef72125a9398cbd8a88e97985e8ee328ee1267a2",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/ui-components.js",
+      "sha256": "19c248845ebc736e2ceb75d27fe8ad2494c2733537ea6cc1a945bef375b16598",
+      "origin": "public-locale"
+    },
+    {
+      "path": "bin/console/locales/ru/user-behavior.js",
+      "sha256": "788c81ea1d0f19dfbd032868357ade0a3ab63196f631eeb98db59d0f384ea459",
+      "origin": "public-locale"
+    },
+    {
       "path": "bin/console/model.js",
-      "sha256": "e865ede6d84cbab5712d2c98723d2d42d90d24a1688e737e82701f5c8c91e97d",
+      "sha256": "23b8a04af757469b63fd7d649715ca2e95585f3a4fe713f1eaab6420cba3bac6",
       "origin": "toolkit"
     },
     {
       "path": "bin/console/parameter-views.js",
-      "sha256": "9ca0c62aa766acada123453254f56d2ce1ab2d99a6fab893d5a7a6aa3fa1e254",
+      "sha256": "9ed7f33611973c15bc150e28d8d9e53de97efac833ce446993c6a14741aac0a0",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/product-elements.js",
+      "sha256": "4958b2851c46931da8f7b23d1296c192fa9822538cb8a458b654b4fd21f017a5",
       "origin": "toolkit"
     },
     {
       "path": "bin/console/product-identity.js",
-      "sha256": "7b68c10dd39887ba147fa717e662ee8b4a899ef231cec99855c6f678cc22fc54",
+      "sha256": "d73d7f5dcfdb492479aa83ae9b1a8b48802cbba1d5dca2378a937345fb1506fa",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/product-jobs.js",
+      "sha256": "72a3941ad1cfe3a7e449d2fc22ca0ac441ead542b37b09777396fa42e745afd5",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/product-overview.js",
+      "sha256": "b1ae5a835dc45f66bdde78edb82b177add72c8d19f7533f72218e0f7c59e79e4",
       "origin": "toolkit"
     },
     {
       "path": "bin/console/product-references.js",
-      "sha256": "1b0546791d8612ac8b7dcbace68c04147fbf74ed67fa53710bc3e0c174020eda",
+      "sha256": "46e345e396f4c461ac03434be9177e4ba7d543f298604d8ec78b2b4ffd95a270",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public-language.js",
+      "sha256": "72abb1edba11ed0f23a3d9b044b36a48841668b684a8eaef4874bfd64c9a0f18",
+      "origin": "public-edition"
+    },
+    {
+      "path": "bin/console/public/annotation-popover.js",
+      "sha256": "3ac56be0e274d66b56f02124e080fd9847de6eeecb88d4b6f17311c869c83f22",
       "origin": "toolkit"
     },
     {
       "path": "bin/console/public/app.js",
-      "sha256": "50a4ffb808724717690aa005f5110635802a93a4989fac8085770888726b078d",
-      "origin": "public-edition"
+      "sha256": "c1c6afd09343ffed45dac4b6e958f37411f2fe44a22abb7cf7d3a0cb3642943a",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/atlas-overview.js",
+      "sha256": "c4c34112fcefc87cba7f292ac3f9d5df5695b91f42ca95cb676d97df54ec2931",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/atlas-sidebar.js",
+      "sha256": "e98d01abb1646af5112aab16e8ed52fb51af469a9865900085c3e2f8a1bfb437",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/attribution-example.json",
+      "sha256": "ad1452b349f8e928e08f6cb547167681f68f2c4c73ae843127bd52ef3c67c593",
+      "origin": "toolkit"
     },
     {
       "path": "bin/console/public/assets/brand/app-icon-16.png",
@@ -149,11 +404,6 @@
       "origin": "toolkit"
     },
     {
-      "path": "bin/console/public/assets/brand/README.md",
-      "sha256": "be520212dddc2943afb0651857690a09faf85e6d3194adeb90e41d07416cd8de",
-      "origin": "toolkit"
-    },
-    {
       "path": "bin/console/public/assets/brand/wordmark-ink.svg",
       "sha256": "bd5361847cafce3a7fb747559a530bdbe56e6c5e8aea106ac68ae1dcb2a0483c",
       "origin": "toolkit"
@@ -161,6 +411,96 @@
     {
       "path": "bin/console/public/assets/brand/wordmark-inverse.svg",
       "sha256": "9564c2bf7a1da5b56d80d1ed0500ffc025f779bcb22487f0ae61a199a57e9162",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/competitor-audience.js",
+      "sha256": "a0c5df616d1092bf244262a64863b3d1b358688e901bc552bad714570f273079",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/fonts/inter/inter-cyrillic-400-normal.woff2",
+      "sha256": "f0bb586459ce8f09b238285040f17e3e9e9538b2c5a7aae0775194e33c36c3c3",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/fonts/inter/inter-cyrillic-500-normal.woff2",
+      "sha256": "b77a86ec16aadc157f4a99e8898d71cd75ea264753d9bdf13f962f8c3988cbb0",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/fonts/inter/inter-cyrillic-600-normal.woff2",
+      "sha256": "6c2a37f82a676bcd441b735e4e2cda4edb8873a059ab9c362a84f0711f257041",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/fonts/inter/inter-cyrillic-700-normal.woff2",
+      "sha256": "5917871d3cc970d8ce195101cbf65c1f68ec948022eb6070030342bb7edfb3bb",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/fonts/inter/inter-cyrillic-ext-400-normal.woff2",
+      "sha256": "ef572f9187a8be018d9d9c2c6b77c1f6cb2af4199f02fc16c292ea10ab25a2cc",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/fonts/inter/inter-cyrillic-ext-500-normal.woff2",
+      "sha256": "1c2db92d3cd9b237ca7c9c07af556d542f28ded1db54cd4382cf776501c5291f",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/fonts/inter/inter-cyrillic-ext-600-normal.woff2",
+      "sha256": "509fca9c59564f9a846fa69bc647f9b050fc11abf1c9f6f3da71fb2d5ed425bd",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/fonts/inter/inter-cyrillic-ext-700-normal.woff2",
+      "sha256": "a46b99781170971e2c99a87ff7ee9f5cf90a9dfcd18175e1be6300201d030123",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/fonts/inter/inter-latin-400-normal.woff2",
+      "sha256": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/fonts/inter/inter-latin-500-normal.woff2",
+      "sha256": "f3779f1efccc4bdcdf9c0a02ab95bf6bd092ed09c48c08cedc725889edd1d19f",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/fonts/inter/inter-latin-600-normal.woff2",
+      "sha256": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/fonts/inter/inter-latin-700-normal.woff2",
+      "sha256": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/fonts/inter/inter-latin-ext-400-normal.woff2",
+      "sha256": "6744a7f509ebc6ab220a6cd4ea77e898adf014f03d88dcda5d45d8a9feefb4e9",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/fonts/inter/inter-latin-ext-500-normal.woff2",
+      "sha256": "2c6fbc42d315528beb06c1096df45487bf4186c4b78b8111d12c9c951f8acca2",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/fonts/inter/inter-latin-ext-600-normal.woff2",
+      "sha256": "e4bdf67b0cd15ca9e184509275be95db942195d3cc2b17f6a0452f2adf75d0bf",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/fonts/inter/inter-latin-ext-700-normal.woff2",
+      "sha256": "143f9504f1377012aa3e39c90c4354ef429cb0494b9ac0e1437f1a81e5412236",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/fonts/inter/LICENSE.txt",
+      "sha256": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
       "origin": "toolkit"
     },
     {
@@ -184,28 +524,223 @@
       "origin": "toolkit"
     },
     {
+      "path": "bin/console/public/assets/identity-typography-example.png",
+      "sha256": "9b53842c51b1b09703cea92c303936f1eea0ed10e491c129d32efdf9ddda75e5",
+      "origin": "toolkit"
+    },
+    {
       "path": "bin/console/public/assets/job-flow.css",
-      "sha256": "3ddd7c05b98be0071eb1c02bd9fe83b23624c9bc515dfad93358ea27702bdd4e",
+      "sha256": "0e23403c52b3db9700da1d7eb914889c5f3fd974f71ae4a384827ffa5eb384cb",
       "origin": "toolkit"
     },
     {
       "path": "bin/console/public/assets/job-flow.js",
-      "sha256": "90e7bf3a2bb162873800e82822aa1d76b6438100a8a6f483bdfde280ee62ecf1",
+      "sha256": "41471127500694d13d0650bf7bac2c41079ad4d36ad9d211d4853363239e3b1b",
       "origin": "toolkit"
     },
     {
       "path": "bin/console/public/assets/job-flow.js.LEGAL.txt",
-      "sha256": "fd6cf364e720f6a0b121cef96118acb0a0044f3753b8dfa526e304c24b17542c",
+      "sha256": "e79999566014c2e7e53d2c20e965944bb0a7204bc75435bdcb063d2869eaaf79",
       "origin": "toolkit"
     },
     {
-      "path": "bin/console/public/assets/README.md",
-      "sha256": "e140c5c7e94222b2612d37da4aa8dcac7abfa89741c61c95a7075c785ef71406",
-      "origin": "public-edition"
+      "path": "bin/console/public/assets/reference-example.png",
+      "sha256": "25b5ff90f03d11060f049cb7df6a2ce4292c6742bc62aba5601a2e7eb5a50c7e",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/search-optimization-example.json",
+      "sha256": "6d9beb62637369852bead459435b7d5b1bb96d8949716f82e66ca491397b0af7",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/signal-model.js",
+      "sha256": "ae3f689b1a805cef54170b9d7fbc79a6a6b477520329edacb0e52f1824d24c1e",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/signal-navigation.js",
+      "sha256": "bbc0c30e3dba66f4ebabcae067778b0b22381b0ce93c1556da19ba1536ee27a6",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/strategic-job-example.json",
+      "sha256": "e962740ee4c4d5cd29e427ed2abe7d83eebcf98a9a48c7eab4156264e49d27d8",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/user-signals.css",
+      "sha256": "e7484563506c824000a13fcdf7b57c2babee5777c5de956e82c9e78710648c96",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/assets/user-signals.js",
+      "sha256": "2841ee1ffb4b9392c40d60218ccd3bf4bf3969ead3703e1279be6ad16d6aaa07",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/atlas-interface-catalog.js",
+      "sha256": "1809d5051fc02368654ba22a9d73c854f546fb2988e86fe85b604b879619e5f0",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/atlas-interface-components.js",
+      "sha256": "c4ff4288ff9f78165a5aa7b63710a59287084d69425cd0adb70ebab8ca5e70f7",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/atlas-interface-examples.js",
+      "sha256": "109957d7aac127009916221230e57421a7b068f55f819bf3ab566f0862da2c91",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/atlas-interface-screens.js",
+      "sha256": "6e27dd82aa7115e265ca07f0085533fde6aea1f84969b7d02c1aa01097b0942f",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/atlas-navigation.js",
+      "sha256": "60ab6c24e7b34688f206c6897fc9894ae19d44d6570194cd2ec6889a74c3b8a5",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/atlas-route.js",
+      "sha256": "4f16af4688e9014a14b20ac3090b3a8cf7fd0c80985c0121d8b2c7cbb0c49b0b",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/atlas-runtime.js",
+      "sha256": "7948d8f6ec417bed818c14cea08086d70d40397d9718368f5ec73fee809c442a",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/atlas-shell.css",
+      "sha256": "3d209b9490bf858004daf46f4bab6e96484550eab483c8c52e7c1dd9332c8782",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/atlas-shell.js",
+      "sha256": "426333393fb13a7bc7d79605973655bfbe973ef6a2b8b2e6d5aeca83a21e3c1c",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/atlas.css",
+      "sha256": "6b9c296cbe15d1e783c3a883f4685a1389b18647e15dfb34a175b9ff7469f953",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/atlas.html",
+      "sha256": "5713af132972a64a460e6df5cacdbe3c82e34187ec6dde058b3f2bcbf6f86763",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/atlas.js",
+      "sha256": "81610731b858851658ade722dc12eaa0a415c9fd72bd3f2c3ad226c7d8dba8fe",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/audience-ideas.js",
+      "sha256": "c852d7ffab1c2d6bf2637d1ff60fe7fcf5ea06a37dba57eb1582ff960b9c1633",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/channel-content.js",
+      "sha256": "15e8b16c2666fbddaa66a8c8854182b6ec1eef777463030488b1c1f41b95f7f0",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/chrome.css",
+      "sha256": "f6c8fdcf48d586135cd267f76d840f311c0036df4e6b1fe0bfabd0c35e5d0c06",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/chrome.html",
+      "sha256": "2b11a16e18ed63e34af60d097676c18afe27f72920e6354436cd0f35a3cdf4b9",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/chrome.js",
+      "sha256": "6278b221ef7196753d1937aa208a7e52dadd13c866310f7e2ab032ae578f68a1",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/communication-job-graph.js",
+      "sha256": "823a2872e44176c531b9e5c92f671c6b3f2f510cea9025a11b92eeafb9946cf2",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/communication-reading.css",
+      "sha256": "ad8b045b8c6aa37ba3358bd5f8c4827d708e211cd05e1a2d8a944308f25a51e7",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/communications.css",
+      "sha256": "2d53f751204a142f0f223e75a049b797e567a722934b08e206d3729cc8d80e27",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/communications.js",
+      "sha256": "9666490462a6e334c4b4e15e653199e331e7209a0d08554c5f91a220b7f4bdaf",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/competitor-landing.js",
+      "sha256": "d8126a64063309d126a031ea9a077f173fe848d36fd9132ac3b12f5fcd8a633c",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/competitor-preview.js",
+      "sha256": "a6841828575fee8968e669935fa682c59586174651b6ed50cb6129763cbe3760",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/competitor-reading.css",
+      "sha256": "335eecdaf3aa92b61f4f43d9ef22dae3a220c6dcf967f2a9932993ea5641b33b",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/console-runtime.js",
+      "sha256": "96f2575ba4efaa8f098752726f5b066d33a26f20709b7939b7966d4ec96bfb2c",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/customer-evidence.js",
+      "sha256": "bb2f16efb1af9cc88e2c3fbfdb132c672b664bce2c36e2ca8f174edf316bc855",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/design-system-catalog.js",
+      "sha256": "d406f99c9b398f464f90cb8724704dcfc540c73e041c6eec42e9e3cecea9a18e",
+      "origin": "toolkit"
     },
     {
       "path": "bin/console/public/design-system.css",
-      "sha256": "67663bd8c603a600192518d8e753c641854540ead35b70b6bf32ebba4d669502",
+      "sha256": "e2b8b544abc56984cc516bb651a46230e499ba6f935b5436e6d2918e2f076d5b",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/design-system.html",
+      "sha256": "e75fe2f6b4d5e642877b1de837a885bc2a78627d0932fb38c4553504b3df918d",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/dossier-content.js",
+      "sha256": "a867588c5247c7fb15d74b90f04128d0866ca7c724514335e6c28bd55401a635",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/dossier-evidence.js",
+      "sha256": "9d2abddc613b60817de2507cba26036cd4fd7d780076e5722506b1392010bd16",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/dossier-refinement.css",
+      "sha256": "72fd4ec946a45ea2c44f975264eddd33c69616577b0d0482622827964dc055a7",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/feedback-loops.js",
+      "sha256": "0aaaf8eb04f0264a33880674410e7c2101417aba458cc4485338a0cdec892919",
       "origin": "toolkit"
     },
     {
@@ -214,28 +749,118 @@
       "origin": "toolkit"
     },
     {
+      "path": "bin/console/public/galaxy-hangar.js",
+      "sha256": "011e2b5517773563bfade818d48aaff7074483a04b274c329f5e56a9e74f9d68",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/galaxy-icons.js",
+      "sha256": "0c9fd216abe6e1904ccd6c19e76171771cdc67ff8d69cb10887f14b2ef3cd412",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/hangar-refinement.css",
+      "sha256": "2b035fb0a1a1fba48980be951022630837bf7ea4bb924ae587b4a8e3f8fa6c72",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/hypotheses.css",
+      "sha256": "6b307b45e045e229480eecabcf1fc27c8f397446adb5a7b5a16a052073170266",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/hypotheses.js",
+      "sha256": "518d65d5ea687b88c83e6934a617ff69376171556dfb76a70d74013658bbeff8",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/identity-example.js",
+      "sha256": "c454591d7f65416e47f9b16131647d10e68d40e11c0755cf60b19ee74a7e918a",
+      "origin": "toolkit"
+    },
+    {
       "path": "bin/console/public/identity-reading.js",
-      "sha256": "a742d6524c25dd0e9cfb31000bcc35f05f3c8e09e1592351f67a0f63cf4c7cbf",
+      "sha256": "2ba68d96c959c69ec0c4aa23b5e101006f967efd3b8bc89ed3433cb315416213",
       "origin": "toolkit"
     },
     {
       "path": "bin/console/public/index.html",
-      "sha256": "d5fab5496df475547015c1ceeee29d6b5e1bffbd10733c49318f2bda34ee32f5",
-      "origin": "public-edition"
+      "sha256": "c5472f26f3e83be698eb6fef0798d98c35b23ecb6085513ef110a0a761efd5a0",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/job-graph-example.js",
+      "sha256": "c6fb66c939ca17fb908a7aee128e6f1a498c1ccd893bbc5a99e4a9550bb48c00",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/landing-panel-context.js",
+      "sha256": "614862404f6621e2f3f6ca32f9c48ced00fa921e5a3c22c6f0e874ab714212be",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/product-design-board.js",
+      "sha256": "c12a78beabb45cc2bd889de9290fb4d3c9dbf67c82a5e23f519c542a5e61df4c",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/product-element-example.js",
+      "sha256": "ee05afe37b8be234d2f80269d8b0ef0842b5e1d34e9405eed4d316682045aa65",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/product-elements.css",
+      "sha256": "5d93f65c63a63ad5e95e3a750d44a9e5a5a0e861c22d9dc8386cdc1d9c3f8c55",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/product-elements.js",
+      "sha256": "0a04cced061d3230880140d79c217bbaec77a909f22ce650dffea5137d2c578b",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/product-jobs.css",
+      "sha256": "ff27a77d5592e427dbbfa975c6c3c27a4ceb0dce936a1bfdf5933bb4b9a11756",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/product-jobs.js",
+      "sha256": "05561b207daff5c78a94260de609536d871bbe0ca8681ce96586425393cb9a7a",
+      "origin": "toolkit"
     },
     {
       "path": "bin/console/public/product-library.css",
-      "sha256": "28e12e8f825f1f82cd78b89f6a555c2e5480f2ab951863227959274dda18baf1",
+      "sha256": "e4ab8b42cd4e8d2a038fce2531a0d5bbed906338d2bc8dce3f9517059d113bdf",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/product-library.js",
+      "sha256": "9335ef843896fbd2efe67c93871d932d8136e3963a9567828ee654bb2db6f552",
       "origin": "toolkit"
     },
     {
       "path": "bin/console/public/product-references.css",
-      "sha256": "b36a93721abe1b1acd74bd1df51547db1b3bf0e61e5ac61196ca410d93479d5d",
+      "sha256": "14bac5ab292e0233d2a486f13144b4bf89208c53909abfa1fa77657257d1a13e",
       "origin": "toolkit"
     },
     {
       "path": "bin/console/public/product-references.js",
-      "sha256": "68dca0dc05ab3825b90822ec16d7c116ffeb38369a39f330d203941532fdcab0",
+      "sha256": "708c70293efa0080d5968c8fd3079a39d181c54b51e73ff713138578aa8f37a2",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/product-tabs.js",
+      "sha256": "62fa0c86eb66f217d2db405375b66e22a08670f6b0241f1ee679f7cd8f31c988",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/product-work.css",
+      "sha256": "c0fb7b48cf515873eb192a7b613e6b43993de992eddd521a5a5906febc4b7e7e",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/product-work.js",
+      "sha256": "076d201e4035ea099fdccbb5c457aeb900c3be70656077d859ecd45295b02337",
       "origin": "toolkit"
     },
     {
@@ -244,28 +869,118 @@
       "origin": "toolkit"
     },
     {
+      "path": "bin/console/public/readability.css",
+      "sha256": "cb91a1f4374ed43a1f62f16aa4c7bfdfd96262a4cfb468a75f19a7849a1d6630",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/reading-list.js",
+      "sha256": "8f5dc7d9c1f390508e0695e1877f63b737e373eb299180e7ad0785b1d2bfc31d",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/reference-example.js",
+      "sha256": "d3a6bdf1edc99f2b362caf867a3406886e5d57f48fd9d21e5b16de8ded81dd37",
+      "origin": "toolkit"
+    },
+    {
       "path": "bin/console/public/report-reading.css",
-      "sha256": "01c9cd0c85057ef6cfe8675c5cdb20f28c7dd7029c32fc9fb7710bc3dbc0944a",
+      "sha256": "b9f5630fa6338caf1f3d60cda0788a93ca7a60d750d463e6726e56488042cdff",
       "origin": "toolkit"
     },
     {
       "path": "bin/console/public/report-reading.js",
-      "sha256": "482cb10be39ee68557a125f3a11c91aaa568416a47c43b23a68d039a31b5e4da",
+      "sha256": "67b0f0ee42c37dcfcb18b824af382289ee5221cd8bef058bb03f70360711ccc8",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/research-brief-state.js",
+      "sha256": "45d546702cf4569730860a19e80ee7e2eb4e954c9eec8b798fb1e9c3828d2605",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/research-brief.css",
+      "sha256": "7d37ccf528de4ca898a03b101661cec9f284d4a4567d51ca477f2dd20f712511",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/research-brief.js",
+      "sha256": "01947ea84f94ccdff6f1b5d4d49547194f00f15efeb506861aa8a2662b71fbd0",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/research-job-layout.js",
+      "sha256": "b72a4e12a9b3ac3af6600a2b50641bd6a8e1a145e8b9e9df26677b621c0b412b",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/research-reading.css",
+      "sha256": "e45cd45329b0c88ce4fd7e34ee00d41d71c8e60e0d1079a09c0de67c3273180d",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/research.css",
+      "sha256": "dff0d21195861e59f0eacd962aa5247f97240762a4c53bd50c5f04dc726fb3f9",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/research.js",
+      "sha256": "cf51319ab32cb5f7a79802cb1b34a676e54af1eea12054c20d555800cd5979bf",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/search-optimization.css",
+      "sha256": "23b105c84246feff83ee26382375238e9adaff1d901baa22bb20ccce6723f803",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/search-optimization.js",
+      "sha256": "5c68653bc2098dee07cebf51d72e9dd5f2237463715c16535d6483a827db4a16",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/segment-collection.js",
+      "sha256": "7da95a727392ae06bb7770c0911414dc7b0c008bbf27cc3019b798397163f681",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/segment-discovery.js",
+      "sha256": "7047fe68f2071122c8210c30de1af93902babdb8dddac01d43ce908bb0c7e362",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/segment-support.js",
+      "sha256": "466184742fea14f59891d8a6852e269c2803e67b219166456af8444ee9d6c217",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/styles.css",
+      "sha256": "4e6df74a2e04572b83c6441d6f35c9e5c14e44cd5aee7d0df975fcfb79defc40",
       "origin": "toolkit"
     },
     {
       "path": "bin/console/public/ui-components.css",
-      "sha256": "27761db0e763226d248ace55b175ebb744475325135daadc2f012d4b418b9a19",
+      "sha256": "ab0f04f71104da4d43acd2fb99eb9e46d00adc9b79f9c4b0b316135a3cb714ee",
       "origin": "toolkit"
     },
     {
       "path": "bin/console/public/ui-components.js",
-      "sha256": "f5c2aff571018ae5d9115fe75009e60ac7e07619b155ae78bd08d4adf6cb78a5",
+      "sha256": "0be147b1f13c3153b004494d1d9da5cb9b67dd4906a6a9b7e73825e0b7716c3e",
       "origin": "toolkit"
     },
     {
       "path": "bin/console/public/ui-tokens.css",
-      "sha256": "4748543c6bc4f1300e52953769bbd8b7768ac89ac937331a1c5eb972045cc7ac",
+      "sha256": "9601ee3ea1751d50f291fe5d1cf4baa2ccf85c5215457cdcd8d7fcc4978da04a",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/user-behavior.css",
+      "sha256": "acede1b2a37a90adb2fab92fa13fb7e9df417266db4ff176c859a02e6dc1966c",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/public/user-behavior.js",
+      "sha256": "eac65932d10220d78cb5a1d6e4c4f9ba13bf2daaf7e8be8b6ff1e50352d2ce58",
       "origin": "toolkit"
     },
     {
@@ -275,12 +990,17 @@
     },
     {
       "path": "bin/console/research-actions.js",
-      "sha256": "87e7c87f86c7c9c95fe2734aa0557ad2831b056d16fcaf3c880ec90197794cff",
+      "sha256": "5edbc7d7198682120dcc4b2a4a54dc0c99d2d0f703ddb547c74e16cd51609350",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/console/search-optimization.js",
+      "sha256": "7eda72c35ac7e35dfc4235e904cdd50c0b0322713f5fddc70f3d26cc5a11f1e0",
       "origin": "toolkit"
     },
     {
       "path": "bin/console/segment-job-graph.js",
-      "sha256": "7434118dec36215302af370b9134421d10c4da1cf953ec3f177692b55ca1d989",
+      "sha256": "a0f3be98091462d4be542e76c1bdfc114f81fc1109d321cf3c0309ea6f393d55",
       "origin": "toolkit"
     },
     {
@@ -290,22 +1010,22 @@
     },
     {
       "path": "bin/console/segment-views.js",
-      "sha256": "0d5220c51dc4a55c6bbb790c1f874178e4de1c30fc10c87437e121497770b5f0",
+      "sha256": "2000d08b8092da3a1271b17ff937f7d7bbaae2280ce5c853aabaed0e98c887db",
       "origin": "toolkit"
     },
     {
       "path": "bin/console/server.js",
-      "sha256": "e9d8bf2ac61e89a0532ec508b038bc35c82fc6979191b7f9c962eed66db8b23f",
+      "sha256": "e106e8ccd5c2ace8a913107f74a55b83dfad68216882b642a7ad904eb7e9f329",
       "origin": "toolkit"
     },
     {
       "path": "bin/console/snapshot-projector.js",
-      "sha256": "0908f928ca346c1943ed41b89099c53a9c7acf04c29d35a6ff096827beb77335",
+      "sha256": "4aaeacccfe681481f94259d04d0b2800b997a6176a218b235adbabdae44f8c85",
       "origin": "toolkit"
     },
     {
       "path": "bin/console/snapshot-worker.js",
-      "sha256": "bd59885f561122847712ba012e29fa2dc230460dd6dbbdc89f4fe8a5baf94cfd",
+      "sha256": "dc0afbb577ff7e4a604b77cf07737775be4a2819a6a79f00e286cba64075da8e",
       "origin": "toolkit"
     },
     {
@@ -315,12 +1035,12 @@
     },
     {
       "path": "bin/console/state.js",
-      "sha256": "93e22990eda70ae83e0be2dddf18fd6a8863861b007550ca6cb7e0ff565c9e08",
+      "sha256": "866ae77f5b793e01b42dbb1beb1143de1ab82327549eeb626fb8842882b6c987",
       "origin": "toolkit"
     },
     {
       "path": "bin/console/strategic-jobs.js",
-      "sha256": "a711a40b0226ce4fced729558837e478ec9c83b209519f044c1beaf8ceb1bb8c",
+      "sha256": "d30018cddafb5878820e731f2cc6aea8a860d53d2486f0cc2a899020756c4d0e",
       "origin": "toolkit"
     },
     {
@@ -329,8 +1049,13 @@
       "origin": "toolkit"
     },
     {
+      "path": "bin/console/user-behavior.js",
+      "sha256": "efb238050c08fc3b9f654920a14a8a10053d682b333231c3df02126d870dc795",
+      "origin": "toolkit"
+    },
+    {
       "path": "bin/console/work.js",
-      "sha256": "8279381b735523a6b50166d3834e451d176ed4347cd75e4d9da16347bde7d174",
+      "sha256": "bc218dc0326917a1a01cec81593a7c4054c899db07eb053b5c229e4cc20bdedb",
       "origin": "toolkit"
     },
     {
@@ -351,6 +1076,11 @@
     {
       "path": "bin/graph-write.js",
       "sha256": "046c7e70e4c356c8092312d493d74c80f47e2d686bf8e6e7bfc9874328700845",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/graph/communications-legacy.js",
+      "sha256": "3534b7349a3c51d0b22b2ec590193125133e8915cd91c129f19d55bc77133222",
       "origin": "toolkit"
     },
     {
@@ -384,6 +1114,11 @@
       "origin": "toolkit"
     },
     {
+      "path": "bin/hypothesis-map.js",
+      "sha256": "67082da1b2b91b826d2c8f0ed93abd3e52897d8b5931ae0cd57a07941262d8ce",
+      "origin": "toolkit"
+    },
+    {
       "path": "bin/install.js",
       "sha256": "825d98c218a45eacd04d7a05a9f86da7eb0002ec1ff6f10d7efac3b937979a8d",
       "origin": "public-edition"
@@ -411,6 +1146,21 @@
     {
       "path": "bin/reference-graph.js",
       "sha256": "92bb0a15365e2d96fa349284632d9142ba83158b3459012fe06e5df3acd8e20e",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/research-brief/module-labels.json",
+      "sha256": "41f611de82c12cf1a8d8a3ad22c28857e8dc55a2d23c682ea68570973d33196e",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/research-brief/reader.js",
+      "sha256": "875dec55107e0866870cf19604a27ca2db563e1e86e63d97b05738e58a153bab",
+      "origin": "toolkit"
+    },
+    {
+      "path": "bin/research-brief/reading-review.js",
+      "sha256": "022eb4ec35dff1531cc22fb9bae7d90344fe14d5aaf87275d8a175ed0482587e",
       "origin": "toolkit"
     },
     {
@@ -545,7 +1295,7 @@
     },
     {
       "path": "bin/share/prepare.js",
-      "sha256": "ef58488791603f848d28be7056eb28b0cf4ebfdd19e37ee94874408499749b93",
+      "sha256": "0818e757ef63d47364e9d4e787c0511f1e2ce91be96b513b6e4ba2edfa98e4c3",
       "origin": "toolkit"
     },
     {
@@ -580,7 +1330,7 @@
     },
     {
       "path": "BRAND.md",
-      "sha256": "662bef2c5ce976bc3f583f1dec34fd140cf92f3801f8c7a575ea2c7dd4f6b480",
+      "sha256": "bbe819f6e1d5a51423e1cd5f4ec49c9403868aa6ca0b96064bab9a6aa781af63",
       "origin": "toolkit"
     },
     {
@@ -605,7 +1355,7 @@
     },
     {
       "path": "DESIGN-SYSTEM.md",
-      "sha256": "947210a1879ef90df917a374b1b3a912f068ef3a6ef2420c42e079e2300a860a",
+      "sha256": "bdab7f0ec885f5afc26f0218ab940b9e17f4af23847ad010d815049efd399047",
       "origin": "public-edition"
     },
     {
@@ -625,12 +1375,12 @@
     },
     {
       "path": "package.json",
-      "sha256": "fefce7f1cbb719bf13e71f508c75ac4ab8daaff8db3545381b32becc523c3fd7",
+      "sha256": "45b5224c2239348dcf77a8bdc119c037b2f922684f365173e65b5f60e5b4dbc0",
       "origin": "public-edition"
     },
     {
       "path": "README.md",
-      "sha256": "489f161d12de88f050efd106d5d643b30c9f70acba75ba6fa2fd862dcf114ed9",
+      "sha256": "cf173952b194ce6cae7daeaa000c7c43c9e764a145858793ab9da392ce46c265",
       "origin": "public-edition"
     },
     {
@@ -660,7 +1410,7 @@
     },
     {
       "path": "scripts/verify-console.js",
-      "sha256": "13c5d85a28e3abe97b25c758c03f6d028706421ba642ac497c241d1c7925f3b6",
+      "sha256": "61fbc598fdfc4112d75966a489765703902931d92d5780bcab8b077bec2af425",
       "origin": "public-edition"
     },
     {
@@ -675,7 +1425,7 @@
     },
     {
       "path": "skills/DESIGN-SYSTEM.md",
-      "sha256": "947210a1879ef90df917a374b1b3a912f068ef3a6ef2420c42e079e2300a860a",
+      "sha256": "bdab7f0ec885f5afc26f0218ab940b9e17f4af23847ad010d815049efd399047",
       "origin": "public-edition"
     },
     {
@@ -715,7 +1465,7 @@
     },
     {
       "path": "skills/product-brand-identity/references/presentation.md",
-      "sha256": "5c33c7924b0849d847895c96a4c0e010ca9d8119ee81d3d601a7860a96faa0c8",
+      "sha256": "d93b2e48d934e772ae1d279d98dcff420d6a225183534ac279bea62d7bb35007",
       "origin": "toolkit"
     },
     {
@@ -739,8 +1489,13 @@
       "origin": "public-edition"
     },
     {
+      "path": "skills/product-context/references/design-board.md",
+      "sha256": "8693adefabbe9f899b7e66d4fa131041bfb1724c4aed37437f86a32b5dd6dfce",
+      "origin": "toolkit"
+    },
+    {
       "path": "skills/product-context/SKILL.md",
-      "sha256": "d2799a84057751dc646f174509672d5f9d0b86bef74ad41b9361e6f1ecdcdd2e",
+      "sha256": "1f304a1ab301c4dde27ecbceb0b89ec132156abfa82cf099005682a911424865",
       "origin": "toolkit"
     },
     {
@@ -765,7 +1520,7 @@
     },
     {
       "path": "skills/product-job-map/scripts/research-inputs.cjs",
-      "sha256": "c0987ed7f0cf91f5adf0af86ecd44beb8d4ebaaec81c254375ba4b4bb4d9783f",
+      "sha256": "db1cbafb9abf97bde9d8c275a3e267fce27e132d8bfdcb62176c3e3c65f0a2b5",
       "origin": "toolkit"
     },
     {
@@ -820,7 +1575,7 @@
     },
     {
       "path": "skills/product-segment-hypotheses/references/formation-rules.md",
-      "sha256": "0646443fc08ae2d7ab8ba53f7a0a628fd5dc5f660cb7d49c984eb46e6e24f5c1",
+      "sha256": "b1cf655bddacc298ea7b08848d5f3d36c572e92804bc73cdeda0b568b97cf66e",
       "origin": "toolkit"
     },
     {
@@ -855,12 +1610,12 @@
     },
     {
       "path": "test/privacy.test.js",
-      "sha256": "18b287752441ab006f6e34af2cc79b8c7937f4800324d83fd669c61222292a3b",
+      "sha256": "af8d2c45694a9b247a073a5ea55d45cab93b3f3a37ea383bbe9d4ae1b99cd887",
       "origin": "public-edition"
     },
     {
       "path": "test/public.test.js",
-      "sha256": "1cffcd2a8a5c60f67edc0329488aa78fe94363ff1623d4a66f00fc9dfc2cb2a7",
+      "sha256": "cb95c7c5e817c3b117d25eba8966b6f9666cd4fc76bd6adc317961cb62036029",
       "origin": "public-edition"
     },
     {

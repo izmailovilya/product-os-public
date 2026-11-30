@@ -6,7 +6,7 @@ The owner chose the "Opora" direction on September 26, 2026. This system is appl
 
 Product OS helps the product owner understand the materials, make decisions and take the next verifiable step. His values ​​are clarity, staying grounded, and an honest approach to the unknown. The identity expresses an attentive product partner; it does not promise proven demand or profits.
 
-Sign brackets hold the context, a square highlights the subject of the work. Warm surfaces and editorial headlines support reading. Terracotta marks a transition or choice. The sign itself is not a button and does not indicate the status of the study.
+Sign brackets hold the context, a square highlights the subject of the work. Warm surfaces and editorial headlines support reading. Terracotta marks the primary action and the selected item. The sign itself is not a button and does not indicate the status of the study.
 
 - **Always:** preserve sign proportions, readable text, and Product OS/workspace product distinction. Example - signature in console navigation.
 - **Sometimes:** brackets and a square take up a large area on the cover where there is room for brand expression. Example - Study Cover Template.
@@ -40,9 +40,9 @@ Executable values belong to `ui-tokens.css`; pages use roles rather than copy he
 | --- | --- | --- |
 | Paper | `#F7F4ED` | Main surface |
 | Light surface | `#FFFCF5` | Fields, editors, sources |
-| Ink | `#272D28` | Main text, main button |
+| Ink | `#272D28` | Main text |
 | Secondary text | `#5B6057` | Metadata and explanations |
-| Terracotta | `#963B25` | Links, selected topics, highlights |
+| Terracotta | `#963B25` | Primary button fill with white text, selection marker and focus outline |
 | Selection | `#EAD7C7` | Selected item background |
 | Navigation | `#F0EBE0` | Permanent environment of the working material |
 | Line/control | `#D4CDBF` / `#818575` | Field separators/borders |

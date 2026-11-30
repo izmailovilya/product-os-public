@@ -14,7 +14,7 @@ export const referenceLibraryCache=createReferenceLibraryCache()
 
 
 const list = value => Array.isArray(value)?value:[]
-const countWords=(number,one,few,many)=>number===1?one:many
+const countWords=(number,one,few,many)=>{const mod10=number%10,mod100=number%100;return mod10===1&&mod100!==11?one:mod10>=2&&mod10<=4&&(mod100<10||mod100>=20)?few:many}
 const directionNames={characters:"Characters",exercises:"Exercises",rpg:"Game mechanics",path:"Study path",onboarding:"Getting to know the application",personalization:"Goals and personalization",progress:"Progress",reminders:"Reminders",ui_voice:"Interface, emotions and dialogues"}
 const directionTitle=(key,fallback)=>directionNames[key]||fallback||"Direction without name"
 const labels = {
@@ -67,7 +67,7 @@ const conflictStates=new Set(['conflicting','mixed','unconfirmed'])
 // Fields whose values are pipeline codes: they reach the main text only decoded, otherwise they stay in the archive views.
 const enumFields=new Set(['triggerBasis','ctaBasis','destinationBasis','desiredActionBasis','referenceClassBasis','visibleConditionBasis','dailyCapBasis','inputOutputEvidence','referenceClass','channel','ctaPresentation','currentAvailability','sequenceContinuity','sessionContinuity','versionSessionContinuity','urgentTaskEvidence','previousTurn','liveOutcome','secondAttempt','sourceDateMeaning','surfacePlatform','capturePeriod','illustratedPlatform','nativeAppAccess','evidenceGenre','formatFit','genre','sequenceGenre','sequenceType','accountState','paywallScope','permissionState','skipState'])
 const technicalFields=new Set(['screenState','accessMode','exerciseTypeId','claimIds','sourceId','locator','checkedBy','checkedAt','inspectedBy','inspectedAt','reopenedSourceIds','mediaReviewedIds','fieldProvenance','sourcePeriods','unknownFields','fieldEvidenceStatus','collectorProvenance','claimIdsByField','detailProvenance','sessionId','primaryLocator','observationLocator','canonicalLocator','optOutCardId','nativeAppAccess','picturedBuild','documentVersion','evidenceGenre','quotaEligible','quotaBasis','quotaClass','quotaExclusionReason','formatFit','countsTowardImageQuota','relatedTrackReferences','countAsNewGlobalExample','directQuoteWords','verifierReplay','workflowRunId','referenceClassBasis','visibleConditionBasis','dailyCapBasis','qualifyingNodePath','actualSessionObserved','observedRuntimeTransitions','evidenceScope','continuityCheck','relatedDocumentedFeature','contentVersionDate','frameSourceId','independentVerification'])
-// Important saved negatives become one readable sentence each instead of «Unknown» rows.
+// Important saved negatives become one readable sentence each instead of «Неизвестно» rows.
 const statementFields={
   paywallObserved:v=>v===false?"Payment was not offered for the part shown":v===true?"The part shown offered payment":null,
   fullProposedCycleObserved:v=>v===false?"The full cycle of the task - up to the result and assessment - has not been viewed":null,
@@ -228,7 +228,7 @@ function trackReadingSections(row,shown=new Set()) {
     +(titled.length&&(short.length||linesOnly.length)?'<div class="reference-fact-sep"></div>':'')
     +[...linesOnly.flatMap(g=>g.rows),...short].map(r=>compact(r)?factLine(r):'').join('')
     +[...short.filter(r=>!compact(r))].map(r=>proseFacts({items:[r]})).join('')
-  return readingSection({title:heading,content})
+  return readingSection({title:heading,level:3,content})
 }
 function boundaryReading(row) {
   const details=row.card.details||{},items=[],blockFields=new Set((trackBlocks[row.trackKey]||[]).flatMap(([,fields])=>fields))
@@ -236,7 +236,7 @@ function boundaryReading(row) {
   for(const key of boundaryFields){
     const value=details[key];if(knownEmpty(value))continue
     if(key==='limits'||key==='limitationsOfEvidence'){if(typeof value==='string')items.push(e(deangle(value)));else for(const item of list(value))items.push(e(deangle(typeof item==='string'?item:scalar(item))));continue}
-    // Decoded status facts carry their Russian subject; a raw key or a bare «not observed» explains nothing.
+    // Decoded status facts carry their Russian subject; a raw key or a bare «не наблюдалось» explains nothing.
     for(let part of readingParts(key,value)){if(/^неизвестно\.?$/.test(part))part="no data";items.push(`<strong>${e(labels[key]||"Example limitation")}</strong> — ${part}`)}
   }
   const walk=(value,key)=>{if(!value||typeof value!=='object')return
@@ -263,7 +263,12 @@ function leftoverObservations(row) {
   const rows=Object.entries(details).filter(([key,value])=>labels[key]&&!technicalFields.has(key)&&!used.has(key)&&!knownEmpty(value)&&!languageFields.has(key))
     .map(([key,value])=>{
       if(Array.isArray(value)){const items=list(value).map(v=>archiveValue(v)).filter(Boolean);return items.length?{label:labels[key],value:`<ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul>`}:null}
-      if(value&&typeof value==='object')return {label:labels[key],value:e(deangle(scalar(value)))}
+      // A saved observation reads as its own words; a conflicting one already stands in the limits list with its marker.
+      if(value&&typeof value==='object'){
+        if(conflictStates.has(value.status))return null
+        const parts=readingParts(key,value)
+        return parts.length?{label:labels[key],value:parts.join(' ')}:null
+      }
       const shown=archiveValue(value)
       return shown?{label:labels[key],value:shown}:null
     }).filter(Boolean)
@@ -294,17 +299,17 @@ function originalCheckedData(card) {
   const links=[readerLink(provenance.originalReportPath,'.md',"Full verified catalog"),readerLink(provenance.originalCardsPath,'.json',"Original verified cards")].filter(Boolean)
   return `<p>A shortened parsing is shown here. Full description and data are available in the direction materials.</p>${links.length?`<div class="os-actions">${links.join('')}</div>`:''}`
 }
-export function referenceRoute({library='',track='',competitor='',page=1,card=''}={}) {
-  const q=new URLSearchParams();if(library)q.set('library',library);if(track)q.set('track',track);if(competitor)q.set('competitor',competitor);if(page>1)q.set('page',String(page))
+export function referenceRoute({library='',track='',competitor='',q:query='',page=1,card=''}={}) {
+  const q=new URLSearchParams();if(library)q.set('library',library);if(query)q.set('q',query);if(track)q.set('track',track);if(competitor)q.set('competitor',competitor);if(page>1)q.set('page',String(page))
   return 'library/references'+(card?'/'+encodeURIComponent(card):'')+(q.size?'?'+q:'')
 }
+function referenceSearchText(row) {
+  return [row.trackTitle,row.readingView?.title,row.readingView?.summary,row.readingView?.example,row.card?.title,row.card?.description,row.card?.product?.name].filter(Boolean).join(' ').toLocaleLowerCase('en')
+}
 export function referenceMaterialsRoute({library=''}={}) {
-  return 'library/elements?'+new URLSearchParams({documents:'1',...(library?{library}:{})})
+  return 'library/documents'+(library?'?'+new URLSearchParams({library}):'')
 }
 const librarySelect=data=>list(data.libraries).length>1?field({name:'library',label:"Library",type:'select',attributes:{id:'reference-library','data-reference-filter':'library'},optionsHtml:list(data.libraries).map(l=>`<option value="${e(l.id)}"${l.id===data.library?.artifactId?' selected':''}>${e(l.title)}</option>`).join('')}):''
-function aiData(data) {
-  return disclosure({title:"Data for AI",className:'reference-ai',content:`<p>Start with a manifesto and a chosen direction. Proposals require manual review.</p><ul>${list(data.files).map(f=>`<li>${textLink({label:f.label,href:(f.path?.endsWith('.md')?'/report':'/asset')+'?path='+encodeURIComponent(f.path||''),attributes:{target:'_blank',rel:'noopener noreferrer'}})}</li>`).join('')}</ul>`})
-}
 // An overview must expose different directions; each filtered direction retains its saved order.
 function overviewOrder(rows,tracks) {
   const groups=new Map(tracks.map(t=>[t.key,[]]))
@@ -320,10 +325,10 @@ function readingExample(row) {
 function designMaterials(data) {
   const groups=list(data.library.designMaterials)
   if(!groups.length)return ''
-  return readingSection({id:'reference-design-materials',title:"Documents for elements",intro:"Saved texts, character descriptions and design options.",content:`<div class="reference-grid">${groups.map(group=>summaryCard({title:group.title,level:3,className:'reference-material',meta:`<p>${e(group.decision==='accepted'?"Selected by owner":"Suggestion for viewing")}</p>`,content:`<p>${e(group.description)}</p>`,actions:list(group.links).map(link=>textLink({label:link.label,href:(link.path.endsWith('.md')?'/report':'/asset')+'?path='+encodeURIComponent(link.path),attributes:{target:'_blank',rel:'noopener noreferrer'}})).join('')})).join('')}</div>`})
+  return readingSection({id:'reference-design-materials',title:"Library materials",intro:"Saved texts, character descriptions and design options.",content:`<div class="reference-grid">${groups.map(group=>summaryCard({title:group.title,level:3,className:'reference-material',meta:`<p>${e(group.decision==='accepted'?"Selected by owner":"Suggestion for viewing")}</p>`,content:`<p>${e(group.description)}</p>`,actions:list(group.links).map(link=>textLink({label:link.label,href:(link.path.endsWith('.md')?'/report':'/asset')+'?path='+encodeURIComponent(link.path),attributes:{target:'_blank',rel:'noopener noreferrer'}})).join('')})).join('')}</div>`})
 }
 export function renderReferenceMaterials(data,state={}) {
-  const retry=button({label:"Retry loading",attributes:{'data-reference-retry':true}})
+  const retry=button({label:'Retry loading',variant:'primary',attributes:{'data-reference-retry':true}})
   if(data.state!=='ready')return emptyState({kind:['error','unsupported'].includes(data.state)?'unavailable':'first-use',title:data.state==='awaiting'?"Materials are being prepared":data.state==='unregistered'?"Product materials have not been added yet":"Materials not available",description:data.message,actions:retry})
   const library=librarySelect(data),issues=list(data.issues).length?notice({kind:'warning',message:list(data.issues).join('\n')}):''
   return collectionLayout({className:'reference-product-materials',filters:library?filterBar({label:"Material library",open:state.filtersOpen,active:Boolean(state.library&&state.library!==data.libraries?.[0]?.id),content:library}):'',notice:issues,content:(designMaterials(data)||emptyState({kind:'first-use',title:"Product materials have not been added yet",description:"The selected library does not contain our texts, characters or design options."}))})
@@ -346,21 +351,24 @@ function exampleScreenSection(row,data,title="Example screen",shown=new Set()) {
   const pictures=media.map(m=>image(data,row,m)).join('')
   if(!pictures&&!paragraphs.length&&!rows.length)return notice({kind:'warning',message:"Images not saved. The example is described from text sources."})
   const notes=paragraphs.length||rows.length?`<div class="reference-step-notes">${paragraphs.join('')}${rows.length?proseFacts({items:rows}):''}</div>`:''
-  return readingSection({title,content:`<div class="${pictures&&notes?'reference-step-layout':'reference-screen-stacked'}">${pictures?`<div class="reference-step-pictures">${pictures}</div>`:''}${notes}</div>`})
+  return readingSection({title,level:3,content:`<div class="${pictures&&notes?'reference-step-layout':'reference-screen-stacked'}">${pictures?`<div class="reference-step-pictures">${pictures}</div>`:''}${notes}</div>`})
 }
 // The saved adaptation is a proposal: main text carries concrete takeaways; the recorded idea and conditions stay archived.
 function adaptationSection(c) {
   const a=c.adaptation
   if(!a)return "<p>Application ideas not yet described.</p>"
+  // A saved takeaway may be one line or a list; both reach the reader.
+  const lines=value=>typeof value==='string'&&value.trim()?[value]:list(value).filter(item=>typeof item==='string'&&item.trim())
+  const block=(label,value)=>{const items=lines(value);return items.length?{label,value:`<ul>${items.map(item=>`<li>${e(gloss(item))}</li>`).join('')}</ul>`}:null}
   const rows=[
-    list(a.whatToKeep).length?{label:"What to take from the example",value:`<ul>${a.whatToKeep.map(x=>`<li>${e(gloss(x))}</li>`).join('')}</ul>`}:null,
-    list(a.whatToChange).length?{label:"What can be changed for us",value:`<ul>${a.whatToChange.map(x=>`<li>${e(gloss(x))}</li>`).join('')}</ul>`}:null,
-    list(a.risks).length?{label:"What to pay attention to",value:`<ul>${a.risks.map(x=>`<li>${e(gloss(x))}</li>`).join('')}</ul>`}:null,
+    block('What to take from this example',a.whatToKeep),
+    block('What we can adapt',a.whatToChange),
+    block('What to look for',a.risks),
   ].filter(Boolean)
   return rows.length?proseFacts({items:rows}):"<p>Application ideas not yet described.</p>"
 }
 export function renderReferences(data,state={}) {
-  const retry=button({label:"Retry loading",attributes:{'data-reference-retry':true}})
+  const retry=button({label:'Retry loading',variant:'primary',attributes:{'data-reference-retry':true}})
   if(data.state!=='ready')return emptyState({kind:data.state==='error'||data.state==='unsupported'?'unavailable':'first-use',title:data.state==='awaiting'?"The library is being assembled":data.state==='unregistered'?"No references yet":"Library unavailable",description:data.message,actions:retry})
   const parent=referenceRoute({...state,card:''}),rows=list(data.cards)
   const issues=list(data.issues).length?notice({kind:'warning',message:list(data.issues).join('\n')}):''
@@ -371,6 +379,7 @@ export function renderReferences(data,state={}) {
    const stepsHeading={path:"Screen states",onboarding:"First login steps",rpg:"How the mechanics work",characters:"As shown in the example"}[row.trackKey]||"Steps in the application"
    const purposes=list(c.steps).map(s=>typeof s.purpose==='string'?s.purpose.trim():'').filter(Boolean)
    const sharedPurpose=purposes.length===list(c.steps).length&&list(c.steps).length>1&&new Set(purposes.map(norm)).size===1?purposes[0]:''
+   const sharedPurposeInferred=sharedPurpose&&list(c.steps).some(s=>['editor_inference','inferred'].includes(s.purposeBasis))
    const shownPurposes=new Set()
    const step=(s,index)=>{
     const stepSources=s.sourceId?[s.sourceId]:c.sourceIds
@@ -386,7 +395,7 @@ export function renderReferences(data,state={}) {
     const repeatedPurpose=sharedPurpose||knownEmpty(s.purpose)||shownPurposes.has(norm(s.purpose))
     if(!sharedPurpose&&!knownEmpty(s.purpose))shownPurposes.add(norm(s.purpose))
     const purposeRow=repeatedPurpose?null:{label:purposeLabel,value:valueText(s.purpose,row)}
-    return `<li value="${Number.isInteger(s.order)&&s.order>0?s.order:index+1}"><h3>${e(s.title||"Untitled step")}</h3><div class="reference-step-layout"><div class="reference-step-pictures">${pictures||"<p>The screenshot of this step was not saved.</p>"}</div><div class="reference-step-notes">${!sameAsIntro(s.whatHappens,c.description)&&!sameAsIntro(s.whatHappens,row.readingView?.summary)?`<p>${readingText(s.whatHappens,row)}</p>`:''}${[actionRow,responseRow,purposeRow].filter(Boolean).length?proseFacts({items:[actionRow,responseRow,purposeRow].filter(Boolean)}):''}<p>${sourceNote({variant:'link',text:"Step description and source",content:`<p>${valueText(s.whatHappens,row)}</p><p>Action: ${valueText(s.userAction,row)}</p><p>Application response: ${valueText(s.productResponse,row)}</p>`+sourceList({entries:sourceEntries(row,stepSources)})})}</p></div></div></li>`
+    return `<li value="${Number.isInteger(s.order)&&s.order>0?s.order:index+1}"><h4>${e(s.title||"Untitled step")}</h4><div class="reference-step-layout"><div class="reference-step-pictures">${pictures||"<p>The screenshot of this step was not saved.</p>"}</div><div class="reference-step-notes">${!sameAsIntro(s.whatHappens,c.description)&&!sameAsIntro(s.whatHappens,row.readingView?.summary)?`<p>${readingText(s.whatHappens,row)}</p>`:''}${[actionRow,responseRow,purposeRow].filter(Boolean).length?proseFacts({items:[actionRow,responseRow,purposeRow].filter(Boolean)}):''}<p>${sourceNote({variant:'link',text:"Step description and source",content:`<p>${valueText(s.whatHappens,row)}</p><p>Action: ${valueText(s.userAction,row)}</p><p>Application response: ${valueText(s.productResponse,row)}</p>`+sourceList({entries:sourceEntries(row,stepSources)})})}</p></div></div></li>`
    }
    const onboarding=row.trackKey==='onboarding'&&list(c.steps).length>0
    const singleScreen=list(c.steps).length<=1
@@ -400,21 +409,21 @@ export function renderReferences(data,state={}) {
    for(const item of [...boundary.map(html=>({html})),...gaps.map(g=>{const text=g&&typeof g==='object'?(typeof g.note==='string'?g.note:typeof g.text==='string'?g.text:null):scalar(g);return text?{html:e(deangle(text))}:null}).filter(Boolean)]){const key=norm(plain(item.html));if(key&&!limitationKeys.has(key)){limitationKeys.add(key);limitationItems.push(item)}}
    const extraImages=!singleScreen?media.filter(m=>!used.has(m.id)):[]
    const reading=paperSurface({content:`
-    <p class="reference-meta">Direction: ${e(directionTitle(row.trackKey,row.trackTitle))} · ${e(c.product?.name||"Product not specified")}</p>
+    <p class="reference-meta">Direction: ${e(directionTitle(row.trackKey,row.trackTitle))} · ${e(c.product?.name||"Product not specified")}${row.readingView?.format&&row.readingView.format!==directionTitle(row.trackKey,row.trackTitle)?` · Формат: ${e(row.readingView.format)}`:''}</p>
     <p class="reference-introduction">${readingText(introduction,row)}</p>
     ${singleScreen?'':readingExample(row)}
     <p class="reference-intro-source">${introSource}</p>
-    ${singleScreen?exampleScreenSection(row,data,row.trackKey==='exercises'?"Example from application":"Example screen",shown):extraImages.length?readingSection({title:"Example from application",content:`<div class="reference-media">${extraImages.map(m=>image(data,row,m)).join('')}</div>`}):!media.length?notice({kind:'warning',message:"Images not saved. The example is described from text sources."}):''}
-    ${!singleScreen&&list(c.steps).length?readingSection({title:stepsHeading,intro:sharedPurpose?`Why are these screens shown? — ${e(deangle(sharedPurpose))}${['editor_inference','inferred'].includes(list(c.steps)[0].purposeBasis)?" (our assessment)":''}.`:'' ,content:`<ol class="reference-steps">${list(c.steps).map(step).join('')}</ol>`}):''}
+    ${singleScreen?exampleScreenSection(row,data,row.trackKey==='exercises'?"Example from application":"Example screen",shown):extraImages.length?readingSection({title:"Example from application",level:3,content:`<div class="reference-media">${extraImages.map(m=>image(data,row,m)).join('')}</div>`}):!media.length?notice({kind:'warning',message:"Images not saved. The example is described from text sources."}):''}
+     ${!singleScreen&&list(c.steps).length?readingSection({title:stepsHeading,level:3,intro:sharedPurpose?`Why these screens are shown${sharedPurposeInferred?" (our assessment)":''}: ${e(deangle(sharedPurpose)).trim()}`:'' ,content:`<ol class="reference-steps">${list(c.steps).map(step).join('')}</ol>`}):''}
     ${trackReadingSections(row,shown)}
     ${leftoverObservations(row)}
-    ${readingSection({title:"What you can take for your product",content:adaptationSection(c)})}
-    ${readingSection({title:"What this example doesn't show",content:`${limitationItems.length?`<ul>${limitationItems.map(item=>`<li>${item.html}</li>`).join('')}</ul>`:"<p>No restrictions listed; the completeness of the example still needs to be checked.</p>"}`})}`})
-   const technical=disclosure({title:"Card technical data",className:'reference-technical',content:`<p>Initial view of saved fields, including unknown values and assembly overhead.</p>${facts(c.details??null,row,true)}${list(c.steps).length?`<h3>Steps as saved</h3>${facts(c.steps,row,true)}`:''}${c.adaptation?`<h3>Application idea as saved</h3>${facts(c.adaptation,row,true)}`:''}${gaps.length?`<h3>Restrictions as saved</h3>${facts(c.gaps,row,true)}`:''}`})
+    ${readingSection({title:"What you can take for your product",level:3,content:adaptationSection(c)})}
+    ${readingSection({title:"What this example doesn't show",level:3,content:`${limitationItems.length?`<ul>${limitationItems.map(item=>`<li>${item.html}</li>`).join('')}</ul>`:"<p>No restrictions listed; the completeness of the example still needs to be checked.</p>"}`})}`})
+   const technical=disclosure({title:"Card technical data",className:'reference-technical',content:`<p>Initial view of saved fields, including unknown values and assembly overhead.</p>${facts(c.details??null,row,true)}${list(c.steps).length?`<h4>Steps as saved</h4>${facts(c.steps,row,true)}`:''}${c.adaptation?`<h4>Application idea as saved</h4>${facts(c.adaptation,row,true)}`:''}${gaps.length?`<h4>Restrictions as saved</h4>${facts(c.gaps,row,true)}`:''}`})
    // One compact entry keeps six archives reachable without sprawling the footer.
-   const materials=readingSection({title:"Sources and details",content:disclosure({title:"Source materials",className:'reference-sources',bodyClassName:'reference-sources-body',content:`
+   const materials=readingSection({title:"Sources and details",level:3,content:disclosure({title:"Source materials",className:'reference-sources',bodyClassName:'reference-sources-body',content:`
     ${sourceList({entries:sourceEntries(row,[...new Set([...list(c.sourceIds),c.primarySourceId,...list(c.claims).map(cl=>cl.sourceId),...media.map(m=>m.sourceId)].filter(Boolean))])})}
-    ${list(c.claims).length?disclosure({title:"Additional facts from sources",className:'reference-technical',content:list(c.claims).map(cl=>`<article class="reference-claim"><p>${sourced(cl.text,row,[cl.sourceId],`<p>Where to find it in the original: ${e(scalar(cl.locator))}</p>`)}</p><p class="reference-meta">${e(named(cl.support))}</p></article>`).join('')}):''}
+     ${list(c.claims).length?disclosure({title:"Additional facts from sources",className:'reference-technical',content:list(c.claims).map(cl=>`<article class="reference-claim"><p>${sourced(cl.text,row,[cl.sourceId],`<p>Where to find it in the original: ${e(scalar(cl.locator))}</p>`)}</p><p class="reference-meta">Basis: ${e(named(cl.support))}</p></article>`).join('')}):''}
     ${originalCheckedData(c)?disclosure({title:"Initial report on direction",className:'reference-technical',content:originalCheckedData(c)}):''}
     ${accessDetails(c)}
     ${disclosure({title:"How sources were checked",className:'reference-technical',content:`${facts(c.verification??null,row,true)}<p>Checking the sources confirms the saved observations, but not the benefit of the mechanics for our product.</p>`})}
@@ -422,25 +431,30 @@ export function renderReferences(data,state={}) {
    return detailLayout({className:'reference-detail',header:pageHeader({title,level:2,back:filterLink({label:"← To references",href:'#'+parent}),backTight:true}),notice:issues,content:reading+materials})
   }
   const tracks=list(data.library.tracks).filter(t=>t&&typeof t.key==='string'),products=[...new Map(rows.map(r=>[r.card.product?.id||'',r.card.product?.name||"Product not specified"])).entries()]
-  const count=key=>rows.filter(r=>(!key||r.trackKey===key)&&(!state.competitor||r.card.product?.id===state.competitor)).length
+  const query=(state.q||'').trim(),needle=query.toLocaleLowerCase('en'),matchesQuery=row=>!needle||referenceSearchText(row).includes(needle)
+  const count=key=>rows.filter(r=>(!key||r.trackKey===key)&&(!state.competitor||r.card.product?.id===state.competitor)&&matchesQuery(r)).length
   const select=(label,key,choices,all)=>field({name:key,label,type:'select',attributes:{id:'reference-'+key,'data-reference-filter':key},optionsHtml:`${state[key]&&!choices.some(([id])=>id===state[key])?`<option value="${e(state[key])}" selected disabled>${e(label)} via link ${key==='track'?"not available":"not available"}</option>`:''}<option value=""${!state[key]?' selected':''}>${e(all)}</option>${choices.map(([id,title])=>`<option value="${e(id)}"${state[key]===id?' selected':''}>${e(title)}</option>`).join('')}`})
-  const filters=filterBar({label:"Reference filters",open:state.filtersOpen,active:Boolean(state.track||state.competitor||state.library&&state.library!==data.libraries?.[0]?.id),content:librarySelect(data)+select("Direction",'track',tracks.map(t=>[t.key,`${directionTitle(t.key,t.title)} · ${count(t.key)}`]),"All directions")+select("Competitor",'competitor',products,"All competitors")+(state.track||state.competitor?button({label:"Reset filters",href:'#'+referenceRoute({library:state.library})}):'')})
-  const matching=rows.filter(r=>(!state.track||r.trackKey===state.track)&&(!state.competitor||r.card.product?.id===state.competitor)),filtered=state.track?matching:overviewOrder(matching,tracks),size=12,total=Math.max(1,Math.ceil(filtered.length/size)),requested=Number(state.page),page=Math.min(total,Math.max(1,Number.isSafeInteger(requested)?requested:1))
-  const cards=filtered.slice((page-1)*size,page*size).map(row=>{const c=row.card,view=row.readingView;return `<article class="reference-card os-object-card" data-direction="${e(row.trackKey)}">${metadata(c,view?.format||directionTitle(row.trackKey,row.trackTitle))}<h2>${textLink({label:view?.title||c.title||"Untitled",href:'#'+referenceRoute({...state,page,card:c.id})})}</h2>${view?`<p>${e(view.summary)}</p>`:''}${list(c.media).length?image(data,row,c.media[0],true):"<p>Image not saved.</p>"}${view?readingExample(row):`<p>${sourced(c.description,row,c.sourceIds)}</p>`}</article>`}).join('')
+  const search=field({name:'q',label:'Search references',type:'search',value:state.q||'',attributes:{id:'reference-search','data-reference-search':'',autocomplete:'off',placeholder:'Title, description or competitor'},className:'reference-search'})
+  const filters=search+filterBar({label:'Reference filters',open:state.filtersOpen,active:Boolean(query||state.track||state.competitor||state.library&&state.library!==data.libraries?.[0]?.id),content:librarySelect(data)+select('Direction','track',tracks.map(t=>[t.key,`${directionTitle(t.key,t.title)} · ${count(t.key)}`]),'All directions')+select('Competitor','competitor',products,'All competitors')})+(query||state.track||state.competitor?button({label:'Reset filters',href:'#'+referenceRoute({library:state.library})}):'')
+  const matching=rows.filter(r=>(!state.track||r.trackKey===state.track)&&(!state.competitor||r.card.product?.id===state.competitor)&&matchesQuery(r)),filtered=state.track?matching:overviewOrder(matching,tracks),size=12,total=Math.max(1,Math.ceil(filtered.length/size)),requested=Number(state.page),page=Math.min(total,Math.max(1,Number.isSafeInteger(requested)?requested:1))
+  const cards=filtered.slice((page-1)*size,page*size).map(row=>{const c=row.card,view=row.readingView;return `<article class="reference-card os-object-card" data-direction="${e(row.trackKey)}">${metadata(c,directionTitle(row.trackKey,row.trackTitle))}<h2>${textLink({label:view?.title||c.title||"Untitled",href:'#'+referenceRoute({...state,page,card:c.id})})}</h2>${view?`<p>${e(view.summary)}</p>`:''}${list(c.media).length?image(data,row,c.media[0],true):"<p>Image not saved.</p>"}${view?readingExample(row):`<p>${sourced(c.description,row,c.sourceIds)}</p>`}</article>`}).join('')
   const unknownFilter=state.track&&!tracks.some(t=>t.key===state.track)||state.competitor&&!products.some(([id])=>id===state.competitor)
   const status=data.library.status?`<p class="reference-meta">${data.library.status==='ready-for-review-partial'?"Some examples are partially collected.":"Library status: "+e(labels[data.library.status]||"See collection details")}</p>`:''
-  const selectedProduct=products.find(([id])=>id===state.competitor)?.[1]
-  const context=selectedProduct?"Competitor: "+selectedProduct:''
+  const selectedProduct=products.find(([id])=>id===state.competitor)?.[1],selectedTrack=tracks.find(t=>t.key===state.track)
+  const context=[query?`Search: “${query}»`:'',selectedTrack?`Direction: ${directionTitle(selectedTrack.key,selectedTrack.title)}`:'',selectedProduct?'Competitor: '+selectedProduct:''].filter(Boolean).join(' · ')
   const pages=position=>pagination({page,pages:total,total:filtered.length,size,label:"Reference pages: "+position,context,href:p=>'#'+referenceRoute({...state,page:p})})
-  const results=readingSection({title:state.track&&tracks.some(t=>t.key===state.track)?directionTitle(state.track,tracks.find(t=>t.key===state.track).title):"Examples",content:pages("above cards")+(cards?`<div class="reference-grid">${cards}</div>${total>1?pages("under cards"):''}`:emptyState({kind:'no-results',title:rows.length?"There are no cards for these filters":"Cards have not been added yet",description:"Select another direction or competitor."}))})
+  const results=readingSection({title:selectedTrack?directionTitle(selectedTrack.key,selectedTrack.title):query?'Search results':'Examples',content:pages('above cards')+(cards?`<div class="reference-grid">${cards}</div>${total>1?pages('under cards'):''}`:emptyState({kind:'no-results',title:rows.length?'No cards match these filters':'Cards have not been added yet',description:rows.length?'Change the search, direction or competitor.':'This library has no cards yet.'}))})
   const packageArea=readingSection({title:"Collection restrictions",intro:"Consider these spaces when choosing an example for your product.",content:`${status}${disclosure({title:"What has not yet been collected",className:'reference-technical',content:`${facts(data.library.gaps,null)}<p>Limitations of individual examples are listed inside cards.</p>`})}`})
   return collectionLayout({className:'reference-library',filters,notice:issues+(unknownFilter?notice({kind:'warning',message:"The address specified a missing filter. Reset filters to see the library."}):''),content:results+packageArea})
 }
-export function mountReferences(root,{productId,versionKey='',state={},data,view='references',navigate=route=>window.AtlasNavigation?.navigate(route)}={}) {
+export function mountReferences(root,{productId,versionKey='',state={},data,view='references',navigate=(route,options)=>window.AtlasNavigation?.navigate(route,options)}={}) {
+  const routeQuery=new URLSearchParams(location.hash.split('?')[1]||'');state={...state,q:state.q??(routeQuery.get('q')||'')}
   const abort=new AbortController();let disposed=false,panel,request=0
+  const changeRoute=async(route,{replace=false,restoreSearch=false}={})=>{const current=document.activeElement?.matches('[data-reference-search]')?document.activeElement:null,start=current?.selectionStart,end=current?.selectionEnd;await navigate(route,{replace});if(!restoreSearch||window.AtlasRouteState&&window.AtlasRouteState.read().route!==route)return;const search=document.querySelector('#reference-search');if(search){search.focus({preventScroll:true});const nextStart=Math.min(start??search.value.length,search.value.length),nextEnd=Math.min(end??nextStart,search.value.length);search.setSelectionRange(nextStart,nextEnd)}}
   const images=()=>{for(const img of root.querySelectorAll('[data-reference-raster]')){const loading=img.parentElement.querySelector('[data-reference-image-loading]'),error=img.parentElement.querySelector('[data-reference-image-error]'),loaded=()=>{loading.hidden=true},failed=()=>{img.hidden=true;loading.hidden=true;error.hidden=false};img.addEventListener('load',loaded,{signal:abort.signal});img.addEventListener('error',failed,{signal:abort.signal});if(img.complete)img.naturalWidth?loaded():failed()}}
   const render=value=>{if(disposed)return;data={...value,productId};root.innerHTML=view==='materials'?renderReferenceMaterials(data,state):renderReferences(data,state);root.removeAttribute('aria-busy');images()}
   async function load(refresh=false){const token=++request,scope={productId,library:state.library||'',versionKey},cached=!refresh&&referenceLibraryCache.peek(scope);if(cached){render(cached);return}root.setAttribute('aria-busy','true');root.innerHTML=loadingState({label:view==='materials'?"Loading materials...":"Loading references..."});try{const value=await referenceLibraryCache.load(scope,{refresh});if(token===request)render(value)}catch(error){if(token===request)render({state:'error',message:"Failed to load library. Please try again."})}}
+  root.addEventListener('input',event=>{if(event.target.matches('[data-reference-search]'))changeRoute(referenceRoute({...state,q:event.target.value,page:1,card:''}),{replace:true,restoreSearch:true})},{signal:abort.signal})
   root.addEventListener('change',event=>{const key=event.target.dataset.referenceFilter;if(key)navigate((view==='materials'?referenceMaterialsRoute:referenceRoute)({...state,[key]:event.target.value,page:1,card:''}))},{signal:abort.signal})
   root.addEventListener('click',event=>{if(event.target.closest('[data-reference-retry]')){load(true);return}const b=event.target.closest('[data-reference-image]');if(!b)return;const row=list(data?.cards).find(r=>r.card.id===b.dataset.referenceCard),m=list(row?.card.media).find(m=>m.id===b.dataset.referenceImage);if(!m)return;panel=evidencePanel({title:named(m.caption||m.alt||"Reference image"),trigger:b,content:`<div class="reference-enlarged"><img src="${e(imageURL(data,row.card,m))}" alt="${e(named(m.alt||m.caption||"Reference image"))}"></div>${sourceList({entries:sourceEntries(row,[m.sourceId])})}`});const img=panel.element.querySelector('img');img.addEventListener('error',()=>{img.replaceWith(Object.assign(document.createElement('p'),{textContent:"Image not available."}))},{once:true})},{signal:abort.signal})
   const ready=data?(render(data),Promise.resolve()):load()

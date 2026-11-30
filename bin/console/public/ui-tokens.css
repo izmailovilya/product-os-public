@@ -2,6 +2,9 @@
 :root{
  --os-page:#f7f4ed;--os-surface:#fffcf5;--os-text:#272d28;--os-muted:#5b6057;
  --os-line:#d4cdbf;--os-control:#818575;--os-accent:#963b25;--os-selected:#ead7c7;--os-tint:#eee9de;
+ --os-action-fill:var(--os-accent);--os-action-hover:#7f311e;--os-action-ink:#fff;
+ --os-selection-bg:var(--os-surface);--os-selection-text:var(--os-text);--os-selection-marker:var(--os-accent);
+ --os-secondary-text:var(--os-muted);--os-content-surface:var(--os-surface);--os-section-gap:var(--os-space-4);--os-focus-ring:var(--os-accent);
  --os-danger:#8b2b20;--os-danger-bg:#fbece8;--os-warning:#735117;--os-warning-bg:#faf0d8;
  --os-positive:#246349;--os-positive-bg:#eaf4ee;--os-positive-line:#c2d8ca;
  --os-radius:.25rem;--os-card-radius:.25rem;--os-tile-radius:.25rem;

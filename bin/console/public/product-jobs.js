@@ -1,4 +1,4 @@
-import {disclosure, emptyState, escapeHTML as e, pageHeader, paperSurface, textLink, topicNav} from './ui-components.js'
+import {detailLayout, disclosure, emptyState, escapeHTML as e, pageHeader, paperSurface, readingSection, textLink, topicNav} from './ui-components.js'
 import {createReadCache} from './read-resource.js'
 
 const root = '#product-jobs'
@@ -11,14 +11,18 @@ const back = (label, href) => textLink({label:'← ' + label, href})
 const countScreens = n => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'экран' :
   n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? 'экрана' : 'экранов')
 
-function overview(map) {
+function jobTiers(bigJob, coreJob) {
   const tier = (label, title) => `<div class="pj-tier"><span>${label}</span><strong>${e(title)}</strong></div>`
+  return (bigJob ? tier('Большая работа', bigJob) : '') + tier('Main task', coreJob)
+}
+
+function overview(map) {
   const cards = map.jobs.map(job => `<li><a class="pj-job" href="${pathTo(job)}"
     aria-label="${e(job.title)}. ${countScreens(job.screens.length)}">
     <strong>${e(job.title)}</strong><small>${countScreens(job.screens.length)}</small>
   </a></li>`).join('')
   return pageHeader({title:primaryTitle}) + paperSurface({className:'pj-board', content:
-    tier('Большая работа', map.bigJob) + tier('Main task', map.coreJob) +
+    jobTiers(map.bigJob, map.coreJob) +
     `<section class="pj-branches" aria-label="Микроработы"><h2>Микроработы</h2><ul>${cards}</ul></section>`})
 }
 
@@ -26,16 +30,39 @@ function imageUrl(productId, job, frame) {
   return '/api/product-jobs/image?' + new URLSearchParams({productId,job:job.id,screen:frame.id,version:frame.sha256})
 }
 
-function journey(productId, job) {
+function screenList(productId, job) {
   const tiles = job.screens.map((frame, index) => `<li><a class="pj-step" href="${pathTo(job,frame)}"
     aria-label="Экран ${index + 1}. ${e(frame.title)}">
     <img loading="lazy" src="${e(imageUrl(productId,job,frame))}" alt="${e(frame.alt)}">
     <small>Экран ${index + 1}</small><strong>${e(frame.title)}</strong></a></li>`).join('')
-  const content = tiles ? `<ol class="pj-film" aria-label="Экраны работы">${tiles}</ol>` :
+  return tiles ? `<ol class="pj-film" aria-label="Экраны работы">${tiles}</ol>` :
     emptyState({title:'Экраны для этой работы пока не добавлены'})
+}
+
+function sourceFooter(job) {
+  return `<footer class="pj-source">${e(job.capture)} ${reportLink(job)}</footer>`
+}
+
+function journey(productId, job) {
   return pageHeader({title:job.title,back:back(primaryTitle, root),backTight:true}) +
-    `<div class="pj-path"><p class="pj-intro">${e(job.outcome)}</p>${content}
-      <footer class="pj-source">${e(job.capture)} ${reportLink(job)}</footer></div>`
+    `<div class="pj-path"><p class="pj-intro">${e(job.outcome)}</p>${screenList(productId,job)}${sourceFooter(job)}</div>`
+}
+
+function roleJourney(productId, jobs, job) {
+  return detailLayout({
+    className:'pj-role-journey',
+    header:pageHeader({title:primaryTitle}),
+    nav:jobs.length > 1 ? topicNav({
+      label:'Роли пользователей',active:job.id,
+      items:jobs.map(row => ({id:row.id,label:row.role,href:pathTo(row)}))
+    }) : '',
+    content:paperSurface({className:'pj-board',content:jobTiers(job.bigJob,job.coreJob ?? job.title)}) +
+      readingSection({
+        title:job.screens.length ? countScreens(job.screens.length) : 'Экраны',
+        intro:job.outcome,
+        content:screenList(productId,job) + sourceFooter(job)
+      })
+  })
 }
 
 function notesPanel(reading) {
@@ -64,7 +91,7 @@ function screenPage(productId, map, job, frame, requestedSegment) {
   const profile = segment?.hasProfile ? textLink({label:'Открыть профиль сегмента',href:'#segment/' + encodeURIComponent(segment.id)}) : ''
   const context = segment ? disclosure({title:'Контекст сегмента',content:'<p>' + e(segment.context) + '</p>' + profile}) : ''
   const side = (i, label) => job.screens[i] ? textLink({label,href:pathTo(job,job.screens[i],segment?.id)}) : ''
-  return pageHeader({title:frame.title,back:back(job.title,pathTo(job)),backTight:true}) +
+  return pageHeader({title:frame.title,back:back(map.layout === 'roles' ? job.role : job.title,pathTo(job)),backTight:true}) +
     `<article class="pj-screen"><div class="pj-position">
       <span>Экран ${index + 1} из ${job.screens.length}</span>
       <nav aria-label="Соседние экраны">${side(index - 1,'← Предыдущий')}${side(index + 1,'Следующий →')}</nav></div>
@@ -73,7 +100,7 @@ function screenPage(productId, map, job, frame, requestedSegment) {
       <div class="pj-pins" hidden>${pins}</div></div><figcaption>${e(frame.task)}</figcaption></figure>
     <div class="pj-reading">${controls}
       ${context}<h2>Предположения о выбранном сегменте</h2>${notesPanel(reading)}
-    </div></div><footer class="pj-source">${e(job.capture)} ${reportLink(job)}</footer></article>`
+    </div></div>${sourceFooter(job)}</article>`
 }
 
 export async function renderJobs(productId, route, version) {
@@ -88,11 +115,14 @@ export async function renderJobs(productId, route, version) {
     title:result.state === 'empty' ? 'Работы пока не описаны' : 'Не удалось открыть работы продукта',
     description:result.message})
   const map = result.map
-  if (!jobId && !frameId && !extra.length) return overview(map)
-  const job = map.jobs.find(row => row.id === jobId)
+  const byRole = map.layout === 'roles'
+  const atRoot = !jobId && !frameId && !extra.length
+  if (atRoot && !byRole) return overview(map)
+  const job = atRoot ? map.jobs[0] : map.jobs.find(row => row.id === jobId)
   const frame = job?.screens.find(row => row.id === frameId)
   if (!job || (frameId && !frame) || extra.length) return pageHeader({title:'Страница не найдена',back:back(primaryTitle,root)})
-  return frame ? screenPage(productId,map,job,frame,new URLSearchParams(query).get('segment')) : journey(productId,job)
+  if (frame) return screenPage(productId,map,job,frame,new URLSearchParams(query).get('segment'))
+  return byRole ? roleJourney(productId,map.jobs,job) : journey(productId,job)
 }
 
 export function activateScreen(container) {

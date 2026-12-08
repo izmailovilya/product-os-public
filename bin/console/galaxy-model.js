@@ -238,11 +238,13 @@ function competitorDetails(node, nodes, edges, segments, resolver, fileExists = 
       job: ref.jobLabel, jobLabel: ref.jobLabel, jobId: ref.jobId, segmentLabel: ref.jobId ? segmentLabelFor(ref.jobId) : null, observedAt: textOrNull(line.observedAt), source: sourceOf(line.source),
       stale: Boolean(extra.supersededAt) || ref.dropped, foreign: Boolean(host && hosts.size && !hosts.has(host)) }
   }
-  const messaging = edges.filter(edge => edge.from === node.id && edge.type === 'communicates' && index[edge.to]?.type === 'job')
+  // A withdrawn line (marked by an editorial correction, never deleted) is history, not a claim of this rival.
+  const withdrawn = item => Boolean(item?.withdrawn)
+  const messaging = edges.filter(edge => edge.from === node.id && edge.type === 'communicates' && index[edge.to]?.type === 'job' && !withdrawn(edge.data))
     .map(edge => ({ ...enrich({ ...(edge.data || {}), jobId: edge.to }, { supersededAt: edge.data?.supersededAt }), job: index[edge.to].label, ...resolver.forDatum(edge.data || {}, { subjectIds: researchIds }) }))
   for (const line of [...(Array.isArray(node.data?.messaging) ? node.data.messaging : []), ...sections.messaging.findings]) {
     const quote = textOrNull(line.quote || line.statement)
-    if (!quote || messaging.some(row => row.quote === quote)) continue
+    if (!quote || withdrawn(line) || messaging.some(row => row.quote === quote)) continue
     messaging.push({ ...enrich(line), ...resolver.forDatum(line, { subjectIds: researchIds }) })
   }
   const landing = landingOf(node, { segments, resolver, researchIds, enrich, fileExists, index })
@@ -392,7 +394,7 @@ function promiseMapOf(segments, competitors, nodes, edges) {
   const withLanding = named.filter(item => item.landing && ['captured', 'text-only', 'legacy'].includes(item.landing.status))
   const without = named.filter(item => !withLanding.includes(item))
   const columns = [...withLanding.sort((a, b) => String(b.landing.observedAt).localeCompare(String(a.landing.observedAt)) || a.label.localeCompare(b.label, 'ru')), ...without.sort((a, b) => a.label.localeCompare(b.label, 'ru'))]
-    .map(item => ({ id: item.id, label: item.displayLabel || item.label, observedAt: item.landing?.observedAt || null, status: item.landing ? item.landing.status : 'none', mixed: item.messaging.some(row => row.foreign) }))
+    .map(item => ({ id: item.id, label: item.displayLabel || item.label, observedAt: item.landing?.observedAt || null, status: item.landing ? item.landing.status : 'none', mixed: item.messaging.some(row => row.foreign && !row.stale) }))
   const cells = {}
   const put = (rowId, competitorId, cell) => {
     if (!cell.quote) return

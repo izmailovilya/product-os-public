@@ -32,6 +32,9 @@ function validate(map, productId) {
   for (const job of map.jobs) {
     if (!hasText(job.title) || !hasText(job.outcome) || !hasText(job.capture) ||
       !/^reports\/.+\.md$/.test(job.source) || !distinctRows(job.screens)) throw Error('job')
+    if (map.layout === 'roles' && (!hasText(job.role) ||
+      (job.bigJob !== undefined && !hasText(job.bigJob)) ||
+      (job.coreJob !== undefined && !hasText(job.coreJob)))) throw Error('role')
     for (const screen of job.screens) {
       if (!hasText(screen.title) || !hasText(screen.task) || !hasText(screen.alt) ||
         !hasText(screen.file) || !validDigest(screen.sha256) || !Array.isArray(screen.readings)) throw Error('screen')

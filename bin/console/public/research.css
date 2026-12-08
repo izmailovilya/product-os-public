@@ -30,7 +30,6 @@
    of a word, and a narrow container stacks the cells with their own labels
    instead of squeezing three columns until the words fall apart. */
 .research-criteria-wrap{container-type:inline-size}
-.research-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .research-criteria-table :is(th,td){hyphens:auto;overflow-wrap:break-word}
 .research-criteria-table th[scope=rowgroup]{font:500 var(--os-label)/1.5 var(--os-font);color:var(--os-muted);text-align:left;padding-block:var(--os-space-2) var(--os-space-1);border-top:1px solid var(--os-line)}
 .research-criteria-table tr:first-child th[scope=rowgroup]{border-top:0;padding-top:0}

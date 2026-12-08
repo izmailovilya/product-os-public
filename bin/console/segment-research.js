@@ -20,11 +20,12 @@ function attachSegmentResearch(galaxy,data,graph){
    const kind=['case_story','written_case_story_self_report'].includes(episode?.kind)?'case_story':sessionKinds.size===1?[...sessionKinds][0]:sessionKinds.size?'mixed':'unknown'
    kinds[kind]=(kinds[kind]||0)+1
   }
-  const directSupport=direct.segments[segment.researchSegmentId||segment.id]?.interviewSupport||emptySupport()
+  const supportFor=s=>(s.researchSegmentId&&direct.segments[s.researchSegmentId]?.interviewSupport)||direct.segments[s.id]?.interviewSupport||emptySupport()
+  const directSupport=supportFor(segment)
   segment.participants=[...people.values()].slice(0,8)
   segment.participantCount=people.size
   segment.researchSummary={materialCount:episodes.size,sessionCount:sessions.size,kinds,includesSubsegments:children.length>0,includesArchivedGroups:!!segment.archivedResearchSegmentIds?.length,uniquePeopleKnown:false,
-   stale:directSupport.stale||(segment.archivedResearchSegmentIds||[]).some(id=>direct.segments[id]?.interviewSupport.stale)||children.some(c=>direct.segments[c.researchSegmentId||c.id]?.interviewSupport.stale)}
+   stale:directSupport.stale||(segment.archivedResearchSegmentIds||[]).some(id=>direct.segments[id]?.interviewSupport.stale)||children.some(c=>supportFor(c).stale)}
   segment.interviewSupport=directSupport
  }
  if(graph)for(const segment of all.filter(s=>s.cohortView)){

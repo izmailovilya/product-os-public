@@ -1,4 +1,4 @@
-/* Shared reading contract. Loaded after component styles; see DESIGN-SYSTEM.md.
+/* Shared reading contract. Loaded with component styles; see skills/product-design/references/console-ui.md.
    These are product defaults, not a claim of complete WCAG conformance. */
 :root {
   --read-body: 1rem;

@@ -85,7 +85,6 @@
 .comm-rubric-source{font-size:11px;margin-top:10px}.comm-rubric-reference+.comm-rubric-reference{border-top:1px solid #304b5b;margin-top:14px;padding-top:14px}.comm-rubric-reference>a{display:inline-block;margin-bottom:10px}
 .comm-rubric-table details{margin-top:10px}.comm-rubric-table summary{cursor:pointer;color:#aec3ce;font-size:12px}.comm-rubric-table details[open]>summary{margin-bottom:10px}.comm-rubric-table details p{font-size:12px}
 .comm-rubric-table-scroll:focus-visible,.comm-rubric-table summary:focus-visible{outline:2px solid #a8cede;outline-offset:3px}
-.comm-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:650px){.comm-rubric-table th,.comm-rubric-table td{padding:14px}.comm-rubric-table-scroll{margin-top:14px}.comm-channel-main:has(.comm-rubric-table)>.comm-section-head{align-items:flex-start;flex-wrap:wrap}}
 
 .comm-rubric-table.comm-has-fit{min-width:960px}.comm-has-fit thead th:nth-child(1){width:25%}.comm-has-fit thead th:nth-child(2){width:25%}.comm-has-fit thead th:nth-child(3){width:25%}.comm-has-fit thead th:nth-child(4){width:25%}

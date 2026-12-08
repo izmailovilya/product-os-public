@@ -823,7 +823,14 @@ async function createConsoleServer(options) {
     }
   })
 
-  server.on('close', () => {chromeBridge.close();snapshotProjector.close()})
+  const origClose = server.close.bind(server)
+  server.close = (cb) => {
+    chromeBridge.close()
+    snapshotProjector.close()
+    const res = origClose(cb)
+    if (typeof server.closeIdleConnections === 'function') server.closeIdleConnections()
+    return res
+  }
   return { server, snapshot, store, graphStore, bb, claude }
 }
 

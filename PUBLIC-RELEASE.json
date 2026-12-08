@@ -11,7 +11,7 @@
     "product-segment-hypotheses",
     "product-status"
   ],
-  "sourceDigest": "9466e24ac26b701b705de5870fd7eaf27c1b72faaa1f64ae79f6672f8c0a160e",
+  "sourceDigest": "e740b085a2e65248312ccfafa4e16330a0a7f53d75f9c21219bd07d807eb414a",
   "files": [
     {
       "path": ".gitignore",
@@ -60,7 +60,7 @@
     },
     {
       "path": "bin/console/communications.js",
-      "sha256": "795d3533b9474846f6a71915edc90af72a4a7c828c8b4f7a633601d4885370d6",
+      "sha256": "994d1ba0f01d315f52b751bbecd9574031bf0e32c89e8acdd64495c563a32491",
       "origin": "toolkit"
     },
     {
@@ -95,7 +95,7 @@
     },
     {
       "path": "bin/console/galaxy-model.js",
-      "sha256": "55b3c18da2e6de46871a54f001c8d9114cd695519706385dc87f6c5898475d1b",
+      "sha256": "5480f66074cd26e7aaf99a51140560c343f5462eea050884e94af8bcad69c4db",
       "origin": "toolkit"
     },
     {
@@ -135,7 +135,7 @@
     },
     {
       "path": "bin/console/locales/ru/atlas-interface-screens.js",
-      "sha256": "4e62b3187426f28f84b4a4643382fdd0c6344f812c341eefabca023457463b62",
+      "sha256": "d898a0251aac256a5def061b33fead838309707245960a50cd672abd98130818",
       "origin": "public-locale"
     },
     {
@@ -155,7 +155,7 @@
     },
     {
       "path": "bin/console/locales/ru/communications.js",
-      "sha256": "89df12ac86b93939f7467daed83c8a1f23cf1b4a502d465273ab8cdce8c829a5",
+      "sha256": "35ba791e0084cd64bed7b1bc39c12c32904bb01c7d6668a18a3cfcb019ece92a",
       "origin": "public-locale"
     },
     {
@@ -180,7 +180,7 @@
     },
     {
       "path": "bin/console/locales/ru/dossier-content.js",
-      "sha256": "7eff301182a466122587b892bc144d02ae71e09478a84e12fd72ae1a9315b18c",
+      "sha256": "75130b1fe95f85cc6cb27a5d69e0ebb05aec52249ad83e79206fab2c99f9f2b8",
       "origin": "public-locale"
     },
     {
@@ -215,7 +215,7 @@
     },
     {
       "path": "bin/console/locales/ru/product-jobs.js",
-      "sha256": "dafa4205ef68e122df3f558ed18c7da790216601bfa8ae13efe15d82f2969910",
+      "sha256": "b3bc64bd2c859def4118d1611c029eca24b71a76ffd58b9302e67a278fa2ccdd",
       "origin": "public-locale"
     },
     {
@@ -255,7 +255,7 @@
     },
     {
       "path": "bin/console/locales/ru/research.js",
-      "sha256": "cf4c59172ff478898ea5568b446bf5093a78d0475132b8ab21e07d0d6331661a",
+      "sha256": "22d519e5586cb7e484a210bea69a78fbaadbed5522bff88429e4c62b660600f4",
       "origin": "public-locale"
     },
     {
@@ -280,7 +280,7 @@
     },
     {
       "path": "bin/console/locales/ru/ui-components.js",
-      "sha256": "19c248845ebc736e2ceb75d27fe8ad2494c2733537ea6cc1a945bef375b16598",
+      "sha256": "b05169b5e88fa8b823987d2313f40bf9ca236c6d4150138b1907ffbf33072718",
       "origin": "public-locale"
     },
     {
@@ -310,7 +310,7 @@
     },
     {
       "path": "bin/console/product-jobs.js",
-      "sha256": "72a3941ad1cfe3a7e449d2fc22ca0ac441ead542b37b09777396fa42e745afd5",
+      "sha256": "5313165c9b9e4d2d4c982a705b431812f97400125779a433de9b1b1cb7f53c79",
       "origin": "toolkit"
     },
     {
@@ -419,91 +419,6 @@
       "origin": "toolkit"
     },
     {
-      "path": "bin/console/public/assets/fonts/inter/inter-cyrillic-400-normal.woff2",
-      "sha256": "f0bb586459ce8f09b238285040f17e3e9e9538b2c5a7aae0775194e33c36c3c3",
-      "origin": "toolkit"
-    },
-    {
-      "path": "bin/console/public/assets/fonts/inter/inter-cyrillic-500-normal.woff2",
-      "sha256": "b77a86ec16aadc157f4a99e8898d71cd75ea264753d9bdf13f962f8c3988cbb0",
-      "origin": "toolkit"
-    },
-    {
-      "path": "bin/console/public/assets/fonts/inter/inter-cyrillic-600-normal.woff2",
-      "sha256": "6c2a37f82a676bcd441b735e4e2cda4edb8873a059ab9c362a84f0711f257041",
-      "origin": "toolkit"
-    },
-    {
-      "path": "bin/console/public/assets/fonts/inter/inter-cyrillic-700-normal.woff2",
-      "sha256": "5917871d3cc970d8ce195101cbf65c1f68ec948022eb6070030342bb7edfb3bb",
-      "origin": "toolkit"
-    },
-    {
-      "path": "bin/console/public/assets/fonts/inter/inter-cyrillic-ext-400-normal.woff2",
-      "sha256": "ef572f9187a8be018d9d9c2c6b77c1f6cb2af4199f02fc16c292ea10ab25a2cc",
-      "origin": "toolkit"
-    },
-    {
-      "path": "bin/console/public/assets/fonts/inter/inter-cyrillic-ext-500-normal.woff2",
-      "sha256": "1c2db92d3cd9b237ca7c9c07af556d542f28ded1db54cd4382cf776501c5291f",
-      "origin": "toolkit"
-    },
-    {
-      "path": "bin/console/public/assets/fonts/inter/inter-cyrillic-ext-600-normal.woff2",
-      "sha256": "509fca9c59564f9a846fa69bc647f9b050fc11abf1c9f6f3da71fb2d5ed425bd",
-      "origin": "toolkit"
-    },
-    {
-      "path": "bin/console/public/assets/fonts/inter/inter-cyrillic-ext-700-normal.woff2",
-      "sha256": "a46b99781170971e2c99a87ff7ee9f5cf90a9dfcd18175e1be6300201d030123",
-      "origin": "toolkit"
-    },
-    {
-      "path": "bin/console/public/assets/fonts/inter/inter-latin-400-normal.woff2",
-      "sha256": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
-      "origin": "toolkit"
-    },
-    {
-      "path": "bin/console/public/assets/fonts/inter/inter-latin-500-normal.woff2",
-      "sha256": "f3779f1efccc4bdcdf9c0a02ab95bf6bd092ed09c48c08cedc725889edd1d19f",
-      "origin": "toolkit"
-    },
-    {
-      "path": "bin/console/public/assets/fonts/inter/inter-latin-600-normal.woff2",
-      "sha256": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
-      "origin": "toolkit"
-    },
-    {
-      "path": "bin/console/public/assets/fonts/inter/inter-latin-700-normal.woff2",
-      "sha256": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
-      "origin": "toolkit"
-    },
-    {
-      "path": "bin/console/public/assets/fonts/inter/inter-latin-ext-400-normal.woff2",
-      "sha256": "6744a7f509ebc6ab220a6cd4ea77e898adf014f03d88dcda5d45d8a9feefb4e9",
-      "origin": "toolkit"
-    },
-    {
-      "path": "bin/console/public/assets/fonts/inter/inter-latin-ext-500-normal.woff2",
-      "sha256": "2c6fbc42d315528beb06c1096df45487bf4186c4b78b8111d12c9c951f8acca2",
-      "origin": "toolkit"
-    },
-    {
-      "path": "bin/console/public/assets/fonts/inter/inter-latin-ext-600-normal.woff2",
-      "sha256": "e4bdf67b0cd15ca9e184509275be95db942195d3cc2b17f6a0452f2adf75d0bf",
-      "origin": "toolkit"
-    },
-    {
-      "path": "bin/console/public/assets/fonts/inter/inter-latin-ext-700-normal.woff2",
-      "sha256": "143f9504f1377012aa3e39c90c4354ef429cb0494b9ac0e1437f1a81e5412236",
-      "origin": "toolkit"
-    },
-    {
-      "path": "bin/console/public/assets/fonts/inter/LICENSE.txt",
-      "sha256": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
-      "origin": "toolkit"
-    },
-    {
       "path": "bin/console/public/assets/fonts/onest/LICENSE.txt",
       "sha256": "071195d8806e226faeee60259c28ca67b458227af5195a73f5cfcab06e3003bc",
       "origin": "toolkit"
@@ -595,7 +510,7 @@
     },
     {
       "path": "bin/console/public/atlas-interface-screens.js",
-      "sha256": "6e27dd82aa7115e265ca07f0085533fde6aea1f84969b7d02c1aa01097b0942f",
+      "sha256": "78005d803f6ca274ff0567a53a73d5340cfeaa64c6e245e38fb85d27a3f6385c",
       "origin": "toolkit"
     },
     {
@@ -675,12 +590,12 @@
     },
     {
       "path": "bin/console/public/communications.css",
-      "sha256": "2d53f751204a142f0f223e75a049b797e567a722934b08e206d3729cc8d80e27",
+      "sha256": "c74ac1f051a7fd798b210b07ac0b16d49db147dab22c1cc3da7b219ccf7477ea",
       "origin": "toolkit"
     },
     {
       "path": "bin/console/public/communications.js",
-      "sha256": "9666490462a6e334c4b4e15e653199e331e7209a0d08554c5f91a220b7f4bdaf",
+      "sha256": "944bee760f7a9006e4193a8c848eb7f88b94a792a6eea0e1ba14d0d13d675f93",
       "origin": "toolkit"
     },
     {
@@ -725,7 +640,7 @@
     },
     {
       "path": "bin/console/public/dossier-content.js",
-      "sha256": "a867588c5247c7fb15d74b90f04128d0866ca7c724514335e6c28bd55401a635",
+      "sha256": "fcd240a0220da40f2e8e2699cb8674ec0fd13fc25bc82243b7e35e0a00360453",
       "origin": "toolkit"
     },
     {
@@ -820,12 +735,12 @@
     },
     {
       "path": "bin/console/public/product-jobs.css",
-      "sha256": "ff27a77d5592e427dbbfa975c6c3c27a4ceb0dce936a1bfdf5933bb4b9a11756",
+      "sha256": "32b61bce1df2e1bc452bce3b9f3a4b5d9f57d033ecde07a7f0f43f0158e8420e",
       "origin": "toolkit"
     },
     {
       "path": "bin/console/public/product-jobs.js",
-      "sha256": "05561b207daff5c78a94260de609536d871bbe0ca8681ce96586425393cb9a7a",
+      "sha256": "5b4f3f6229c33bf19183b9db4432b6105f022cad5091ef04a915baf2ef96489b",
       "origin": "toolkit"
     },
     {
@@ -870,7 +785,7 @@
     },
     {
       "path": "bin/console/public/readability.css",
-      "sha256": "cb91a1f4374ed43a1f62f16aa4c7bfdfd96262a4cfb468a75f19a7849a1d6630",
+      "sha256": "c660f81d056079f999ed25ffb1652f5a7e1075368c25ca3a3c664e5fcd9fa6d4",
       "origin": "toolkit"
     },
     {
@@ -920,12 +835,12 @@
     },
     {
       "path": "bin/console/public/research.css",
-      "sha256": "dff0d21195861e59f0eacd962aa5247f97240762a4c53bd50c5f04dc726fb3f9",
+      "sha256": "1300f4aa0e4fdad324294935e039371371a198d0d2bebfa06d92b6674670e709",
       "origin": "toolkit"
     },
     {
       "path": "bin/console/public/research.js",
-      "sha256": "cf51319ab32cb5f7a79802cb1b34a676e54af1eea12054c20d555800cd5979bf",
+      "sha256": "1d53d37354e91b4ae4a45d770c55d09144ec96bed06ba7bddd3145408e6b410f",
       "origin": "toolkit"
     },
     {
@@ -960,12 +875,12 @@
     },
     {
       "path": "bin/console/public/ui-components.css",
-      "sha256": "ab0f04f71104da4d43acd2fb99eb9e46d00adc9b79f9c4b0b316135a3cb714ee",
+      "sha256": "bd00044c6c21c55faa32ac63ea06e99ee4d87027639f929b9fd52b9742df00a7",
       "origin": "toolkit"
     },
     {
       "path": "bin/console/public/ui-components.js",
-      "sha256": "0be147b1f13c3153b004494d1d9da5cb9b67dd4906a6a9b7e73825e0b7716c3e",
+      "sha256": "dc221037038af37fb334e58f9fd3b273cee16d3863bcb293468b34e18e5746d2",
       "origin": "toolkit"
     },
     {
@@ -1005,7 +920,7 @@
     },
     {
       "path": "bin/console/segment-research.js",
-      "sha256": "cb21ae33717f553b46ab43404d2fec0c7ccd066b12b6665a26471c2358a21502",
+      "sha256": "4c7e482981a6ea3d1587245555452008d24117bd311925e86a2392ae242a5b5b",
       "origin": "toolkit"
     },
     {
@@ -1015,12 +930,12 @@
     },
     {
       "path": "bin/console/server.js",
-      "sha256": "e106e8ccd5c2ace8a913107f74a55b83dfad68216882b642a7ad904eb7e9f329",
+      "sha256": "b32cc827527b6eb2a8d3ebdadcd40953d66b38c60921eb7b81a7976bd60480cb",
       "origin": "toolkit"
     },
     {
       "path": "bin/console/snapshot-projector.js",
-      "sha256": "4aaeacccfe681481f94259d04d0b2800b997a6176a218b235adbabdae44f8c85",
+      "sha256": "275eff7f769e2d6ecc0aa30ba7dae0d00d682ef9f6d03d576196f500dfd48422",
       "origin": "toolkit"
     },
     {
@@ -1329,11 +1244,6 @@
       "origin": "toolkit"
     },
     {
-      "path": "BRAND.md",
-      "sha256": "bbe819f6e1d5a51423e1cd5f4ec49c9403868aa6ca0b96064bab9a6aa781af63",
-      "origin": "toolkit"
-    },
-    {
       "path": "community-skills/README.md",
       "sha256": "8c6e5c11bee6a657062d153367502fdf5a49343e763bfcb860cac68101b12621",
       "origin": "toolkit"
@@ -1375,7 +1285,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "45b5224c2239348dcf77a8bdc119c037b2f922684f365173e65b5f60e5b4dbc0",
+      "sha256": "ad63d5fcde798c7b3b1a3b6375cdd2ffa08dfa939bf9559d1a715dca1ac2a13d",
       "origin": "public-edition"
     },
     {

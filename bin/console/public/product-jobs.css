@@ -44,6 +44,7 @@
 .pj-film li { flex: 0 0 clamp(11rem, 18vw, 14rem); scroll-snap-align: start; }
 .pj-step { gap: .3rem; padding: .7rem; }
 .pj-step img { display: block; width: 100%; aspect-ratio: 390/844; object-fit: contain; margin-bottom: .6rem; background: var(--os-tint); }
+.pj-role-journey .pj-step img { aspect-ratio: 4/3; }
 .pj-source { margin-top: 1.5rem; padding-top: .85rem; border-top: 1px solid var(--os-line); }
 .pj-source a { white-space: normal; }
 .pj-position { display: flex; flex-wrap: wrap; align-items: center; gap: var(--os-space-1) var(--os-space-3); margin-bottom: var(--os-space-2); }

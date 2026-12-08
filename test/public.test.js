@@ -8,7 +8,7 @@ const { createHash } = require('node:crypto')
 const root = path.resolve(__dirname, '..')
 const { init, importSource, sources } = require('../bin/public-workspace')
 const expected = ['os-setup','product-brand-identity','product-context','product-job-map','product-reference-library','product-research','product-segment-hypotheses','product-status']
-const skillDirs = dir => fs.readdirSync(dir,{withFileTypes:true}).filter(e=>e.isDirectory()).map(e=>e.name).sort((a,b)=>a.localeCompare(b,'en'))
+const skillDirs = dir => fs.readdirSync(dir,{withFileTypes:true}).filter(e=>e.isDirectory()&&e.name!=='_shared').map(e=>e.name).sort((a,b)=>a.localeCompare(b,'en'))
 function temporary(t) { const dir=fs.mkdtempSync(path.join(os.tmpdir(),'product-os-public-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));return dir }
 
 test('only the public skills and reviewed files ship', () => {
@@ -131,7 +131,7 @@ test('both agent installations contain only public skills and run independently'
     const skillDir=path.join(dir,base,'skills')
     assert.deepEqual(skillDirs(skillDir).filter(name=>name!=='product-os-tools'),expected)
     const runtime=path.join(dir,tools)
-    assert.deepEqual(fs.readdirSync(path.join(runtime,'skills'),{withFileTypes:true}).filter(e=>e.isDirectory()).map(e=>e.name).sort(),expected)
+    assert.deepEqual(skillDirs(path.join(runtime,'skills')),expected)
     assert.match(execFileSync(process.execPath,[path.join(runtime,'bin/product-os.js'),'help'],{encoding:'utf8'}),/Product OS/)
   }
 })
@@ -224,7 +224,7 @@ test('custom skills and their sharing decision survive Public updates from eithe
     assert.deepEqual(fs.readFileSync(canonical),bytes)
     const offer=JSON.parse(execFileSync(process.execPath,[installed,'skills','offer',workspace,'team-check'],{encoding:'utf8'}))
     assert.equal(offer.shouldAsk,false);assert.equal(offer.verified,true)
-    assert.equal(fs.existsSync(path.join(workspace,runtime,'CUSTOM-SKILLS.md')),true)
+    assert.equal(fs.existsSync(path.join(workspace,runtime,'docs/CUSTOM-SKILLS.md')),true)
     for(const agent of ['.agents','.claude'])assert.deepEqual(fs.readFileSync(path.join(workspace,agent,'skills/team-check/SKILL.md')),bytes)
   }
 })
@@ -246,7 +246,7 @@ test('installed Public can prepare and preview a standalone read-only sharing bu
     assert.equal(Object.hasOwn(snapshot,'csrfToken'),false)
   }
   assert.equal((await fetch(app.url+'/api/launch',{method:'POST'})).status,405)
-  assert.equal(fs.existsSync(path.join(workspace,'.agents/product-os-tools/SHARING.md')),true)
+  assert.equal(fs.existsSync(path.join(workspace,'.agents/product-os-tools/docs/SHARING.md')),true)
 })
 
 test('setup prepares one workspace for both agents and preserves user work on repeat',t=>{

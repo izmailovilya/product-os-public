@@ -9,8 +9,8 @@ user-invocable: true
 Save incoming information so it can be found, checked and used in later decisions.
 Saving a source and analyzing it are separate outcomes.
 
-Read [CONTRACT.md](../CONTRACT.md), [GRAPH.md](../GRAPH.md) and
-[GRAPH-WRITES.md](../GRAPH-WRITES.md). Find the installed runtime in the agent's
+Read [CONTRACT.md](../_shared/CONTRACT.md), [GRAPH.md](../_shared/GRAPH.md) and
+[GRAPH-WRITES.md](../_shared/GRAPH-WRITES.md). Find the installed runtime in the agent's
 product folder or home directory, or use a toolkit checkout. Resolve `<tools>`
 to its absolute path; `<workspace>` is always the selected product folder.
 A shared installation does not require a local copy in each product.

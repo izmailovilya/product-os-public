@@ -112,7 +112,7 @@ Ask your agent to add an existing skill or create one for your task. Custom skil
 are kept separately and survive Product OS updates. Publishing a skill is optional
 and starts only when you ask. You can review the entire contribution package before
 it is sent; authorship is preserved and product data is never published automatically.
-See [Custom skills](CUSTOM-SKILLS.md) and [Contributing](CONTRIBUTING.md).
+See [Custom skills](docs/CUSTOM-SKILLS.md) and [Contributing](CONTRIBUTING.md).
 
 ## Share the console with your team
 
@@ -122,7 +122,7 @@ your computer can be turned off after deployment. Publish a new snapshot to show
 updates. Original files in `sources/` are excluded by default.
 
 Hosting uses Cloudflare Workers and is subject to its quotas. Password protection
-works without a paid hosting protection feature. See [Sharing](SHARING.md).
+works without a paid hosting protection feature. See [Sharing](docs/SHARING.md).
 
 ## Your data
 

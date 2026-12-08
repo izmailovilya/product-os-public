@@ -9,7 +9,7 @@ user-invocable: true
 Answer from existing information. This skill does not change product memory or
 execute the next step it recommends.
 
-Follow [CONTRACT.md](../CONTRACT.md). Find the runtime in the current agent's
+Follow [CONTRACT.md](../_shared/CONTRACT.md). Find the runtime in the current agent's
 product folder, its home directory or the toolkit checkout. Use its absolute path
 as `<tools>` and read data from the selected `<workspace>`, never another product
 or the shared installation directory.

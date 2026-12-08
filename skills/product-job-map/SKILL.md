@@ -8,7 +8,7 @@ user-invocable: true
 
 Help the owner see distinct areas of customer activity, their connected jobs and
 the product's actual limits. The map supports choosing **a job and possible segment
-to investigate**; it does not declare a winner. Follow [CONTRACT.md](../CONTRACT.md).
+to investigate**; it does not declare a winner. Follow [CONTRACT.md](../_shared/CONTRACT.md).
 Do not reduce the map to a feature or skill list.
 
 ## Scope

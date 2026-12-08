@@ -11,7 +11,7 @@
     "product-segment-hypotheses",
     "product-status"
   ],
-  "sourceDigest": "e740b085a2e65248312ccfafa4e16330a0a7f53d75f9c21219bd07d807eb414a",
+  "sourceDigest": "749e3fa3dd931277fdab8c9e5d9e39430d16c69b700c5e63398b15dc037db45a",
   "files": [
     {
       "path": ".gitignore",
@@ -1035,7 +1035,7 @@
     },
     {
       "path": "bin/install.js",
-      "sha256": "825d98c218a45eacd04d7a05a9f86da7eb0002ec1ff6f10d7efac3b937979a8d",
+      "sha256": "347b0958b1d163fb7c859762212f5f2d69da8640bb0a58c99a470473e6a774be",
       "origin": "public-edition"
     },
     {
@@ -1245,38 +1245,23 @@
     },
     {
       "path": "community-skills/README.md",
-      "sha256": "8c6e5c11bee6a657062d153367502fdf5a49343e763bfcb860cac68101b12621",
+      "sha256": "49da1213360ca57320129d4c6be8e2e95689413abc09d4dc81256e5c7540872d",
       "origin": "toolkit"
     },
     {
-      "path": "CONTRACT.md",
-      "sha256": "654e4ea986ea4cfa2f52394ce4cd9d33bb250c2a537b7c48ba111aa48e3df783",
-      "origin": "public-edition"
-    },
-    {
       "path": "CONTRIBUTING.md",
-      "sha256": "cd14fbe6685b77449a4196b5a004fe2f9406bce7d7f6a84bfd3ba533dd17f6d3",
+      "sha256": "ef7781c7c2b40537aa789de10cba2f3dec2c6ca2baa95eeee304824c9c0d53cf",
       "origin": "public-edition"
     },
     {
-      "path": "CUSTOM-SKILLS.md",
+      "path": "docs/CUSTOM-SKILLS.md",
       "sha256": "29467bf22ef5dabbf9da11922385fa7f4b4454fbd690f8a1e7d137d2ab1f2500",
       "origin": "toolkit"
     },
     {
-      "path": "DESIGN-SYSTEM.md",
-      "sha256": "bdab7f0ec885f5afc26f0218ab940b9e17f4af23847ad010d815049efd399047",
-      "origin": "public-edition"
-    },
-    {
-      "path": "GRAPH-WRITES.md",
-      "sha256": "a26faeeaf437b39654fb98d1e7d6bfef447b321037f47c99b9dc358c1defa1d5",
-      "origin": "public-edition"
-    },
-    {
-      "path": "GRAPH.md",
-      "sha256": "0214529db8f671000a2c232b86c01b69bb7c1dd458f595781491c21881377c22",
-      "origin": "public-edition"
+      "path": "docs/SHARING.md",
+      "sha256": "db200e55d4eaa5cd0f376399200e4f15da9484ff6a18e0d3a06ca156a4e48393",
+      "origin": "toolkit"
     },
     {
       "path": "LICENSE",
@@ -1285,12 +1270,12 @@
     },
     {
       "path": "package.json",
-      "sha256": "ad63d5fcde798c7b3b1a3b6375cdd2ffa08dfa939bf9559d1a715dca1ac2a13d",
+      "sha256": "a99b5adbdee2e74974b0c61c6e879c77a2ab6998cbce1aa045f821c1801bf05c",
       "origin": "public-edition"
     },
     {
       "path": "README.md",
-      "sha256": "cf173952b194ce6cae7daeaa000c7c43c9e764a145858793ab9da392ce46c265",
+      "sha256": "1f52945029179dcfcf3867dab3b20a054a4a6971bc8eeb6e4fac224ace572058",
       "origin": "public-edition"
     },
     {
@@ -1324,38 +1309,28 @@
       "origin": "public-edition"
     },
     {
-      "path": "SHARING.md",
-      "sha256": "db200e55d4eaa5cd0f376399200e4f15da9484ff6a18e0d3a06ca156a4e48393",
-      "origin": "toolkit"
-    },
-    {
-      "path": "skills/CONTRACT.md",
-      "sha256": "654e4ea986ea4cfa2f52394ce4cd9d33bb250c2a537b7c48ba111aa48e3df783",
+      "path": "skills/_shared/CONTRACT.md",
+      "sha256": "af87528565326c4e45102197052edd6e692499574f3a7a863246598e4406a8ae",
       "origin": "public-edition"
     },
     {
-      "path": "skills/DESIGN-SYSTEM.md",
-      "sha256": "bdab7f0ec885f5afc26f0218ab940b9e17f4af23847ad010d815049efd399047",
-      "origin": "public-edition"
-    },
-    {
-      "path": "skills/GRAPH-WRITES.md",
+      "path": "skills/_shared/GRAPH-WRITES.md",
       "sha256": "a26faeeaf437b39654fb98d1e7d6bfef447b321037f47c99b9dc358c1defa1d5",
       "origin": "public-edition"
     },
     {
-      "path": "skills/GRAPH.md",
+      "path": "skills/_shared/GRAPH.md",
       "sha256": "0214529db8f671000a2c232b86c01b69bb7c1dd458f595781491c21881377c22",
       "origin": "public-edition"
     },
     {
       "path": "skills/os-setup/SKILL.md",
-      "sha256": "e9804a0285c8c6a82dbe9584187417c838890dbe45f35ab9b09716758bacd677",
+      "sha256": "83fd86789b2a051681d73a9842458a920f1e5a61dc55f307aa3f99d283d7d701",
       "origin": "public-edition"
     },
     {
       "path": "skills/os-setup/workspace-CLAUDE.md",
-      "sha256": "765fadbbec2a07d6a2e701454bde9236bbf95596d6ad990dac105eeab2b4364c",
+      "sha256": "b9d6412f4c15ac789d911106d53c26c5330a647b2ea167b12bdc1b3d670fce94",
       "origin": "public-edition"
     },
     {
@@ -1395,17 +1370,17 @@
     },
     {
       "path": "skills/product-brand-identity/SKILL.md",
-      "sha256": "da70ce92c0d4e30c20a800d51ed76f3b3362e5ed68f8ffb438ac1a30b3f7d592",
+      "sha256": "6bb82029129dbb7b9b2f53fcec0e7b914da999d9a7064d447d6273d344527a00",
       "origin": "public-edition"
     },
     {
       "path": "skills/product-context/references/design-board.md",
-      "sha256": "8693adefabbe9f899b7e66d4fa131041bfb1724c4aed37437f86a32b5dd6dfce",
+      "sha256": "b22c8e1bd86f230af6c592b431ca16a95ad710205a2cb92c642d380d3053b669",
       "origin": "toolkit"
     },
     {
       "path": "skills/product-context/SKILL.md",
-      "sha256": "1f304a1ab301c4dde27ecbceb0b89ec132156abfa82cf099005682a911424865",
+      "sha256": "6892e1dc03c68f52dc66bd5f0e65e063bd0ef5d15210d50ed8120ef4234d638b",
       "origin": "toolkit"
     },
     {
@@ -1435,7 +1410,7 @@
     },
     {
       "path": "skills/product-job-map/SKILL.md",
-      "sha256": "f1410bdb56c183b5f603b9272d223b51d249a9f12d321eb1c3cb2818bbf8c5c4",
+      "sha256": "5cd88edf2382920c8da0a19370718e6a1d72648dd14b0415ead8371531c1517e",
       "origin": "public-edition"
     },
     {
@@ -1460,7 +1435,7 @@
     },
     {
       "path": "skills/product-research/SKILL.md",
-      "sha256": "ec26311d4b706512690a9a85099c35c20b5c064ad52ea5215effeaa35f8dd35f",
+      "sha256": "daf21f8117bbfd145c988597fb244be4351b087d02dbe69f7dd9346e1058adbe",
       "origin": "public-edition"
     },
     {
@@ -1510,7 +1485,7 @@
     },
     {
       "path": "skills/product-status/SKILL.md",
-      "sha256": "a24b874d318a7a6a721989d3458e7d017470d777c11797ccee41bf715d7590a0",
+      "sha256": "81e295c3a020c6b5291af5d15c28d518a0e925f19688673b0e7687fefed6870d",
       "origin": "toolkit"
     },
     {
@@ -1520,12 +1495,12 @@
     },
     {
       "path": "test/privacy.test.js",
-      "sha256": "af8d2c45694a9b247a073a5ea55d45cab93b3f3a37ea383bbe9d4ae1b99cd887",
+      "sha256": "d3935309cfe9ddb94d08d075810855ea5e64580be1461f9aa6d1849cbd65d655",
       "origin": "public-edition"
     },
     {
       "path": "test/public.test.js",
-      "sha256": "cb95c7c5e817c3b117d25eba8966b6f9666cd4fc76bd6adc317961cb62036029",
+      "sha256": "4eea05b877b698299d10b46b3a008ec04687bf1d3ac96936d5424d7156ecfd73",
       "origin": "public-edition"
     },
     {

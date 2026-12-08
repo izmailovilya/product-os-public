@@ -2,7 +2,7 @@
 
 If you want to share a skill, ask your agent to prepare a contribution. It checks
 an example, generalizes the skill and shows the complete public package first.
-See [Custom skills](CUSTOM-SKILLS.md) for commands.
+See [Custom skills](docs/CUSTOM-SKILLS.md) for commands.
 
 Submit a separate pull request under `community-skills/<name>/`. Include AUTHOR.md,
 an anonymized example and the observed verification result. Materials must permit

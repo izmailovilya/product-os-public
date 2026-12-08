@@ -45,7 +45,7 @@ A proposal becomes accepted only through an explicit owner decision.
 ## Preserve user work
 
 Custom skills are separate from the eight bundled skills and survive updates.
-Read CUSTOM-SKILLS.md when asked to add or publish one. Prepare a contribution only
+Read `docs/CUSTOM-SKILLS.md` when asked to add or publish one. Prepare a contribution only
 when the user asks, preserve authorship, and show the package before publication.
 Preparing files locally does not authorize sending them.
 

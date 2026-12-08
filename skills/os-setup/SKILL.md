@@ -8,8 +8,8 @@ description: Create or repair a Product OS workspace, capture its product profil
 Create a product workspace, save the known context and show it in the console.
 Do not start market research or invent customer information.
 
-Read [the operating rules](../CONTRACT.md) and
-[the memory writing guide](../GRAPH-WRITES.md). Work in a separate product folder,
+Read [the operating rules](../_shared/CONTRACT.md) and
+[the memory writing guide](../_shared/GRAPH-WRITES.md). Work in a separate product folder,
 not the toolkit repository.
 
 ## Context

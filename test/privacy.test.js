@@ -52,7 +52,7 @@ test('the release has English defaults and no telemetry modules or event endpoin
     if(/\.(?:js|mjs|md|html)$/.test(file.path)&&!file.path.startsWith('test/'))assert.doesNotMatch(fs.readFileSync(path.join(root,file.path),'utf8'),/_cli_event|telemetry skill-used|product-os-public:usage/)
   }
   assert.match(fs.readFileSync(path.join(root,'bin/console/public/index.html'),'utf8'),/<html lang="en">/)
-  assert.match(fs.readFileSync(path.join(root,'CONTRACT.md'),'utf8'),/Use English/)
+  assert.match(fs.readFileSync(path.join(root,'skills/_shared/CONTRACT.md'),'utf8'),/Use English/)
 })
 test('English templates parse as unknowns and both English and existing Russian product sections are readable',t=>{
   const dir=temp(t),workspace=require('../bin/workspace');workspace.init(dir)

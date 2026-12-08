@@ -3,7 +3,7 @@ const path = require('node:path')
 const os = require('node:os')
 const { renderWorkspaceInstructions, mergeWorkspaceInstructions, writeWorkspaceInstructions } = require('./workspace-instructions')
 const SKILLS = ['os-setup','product-context','product-status','product-research','product-segment-hypotheses','product-job-map','product-brand-identity','product-reference-library']
-const SHARED = ['CONTRACT.md','GRAPH.md','GRAPH-WRITES.md','DESIGN-SYSTEM.md','CUSTOM-SKILLS.md','SHARING.md']
+const SHARED = ['CONTRACT.md','GRAPH.md','GRAPH-WRITES.md']
 
 function parseInstallArgs(args) {
   let workspace,agent='both'
@@ -49,17 +49,17 @@ function install(workspace, {agent='both',userHome=os.homedir()}={}) {
   const targets=installationTargets(workspace,agent)
   // Validate all destinations before changing either agent's installation.
   for(const {name,config,target,tools} of targets) {
-    for(const dir of [workspace,path.join(workspace,config),target,tools,...SKILLS.map(skill=>path.join(target,skill)),...SHARED.map(file=>path.join(target,file))])if(fs.lstatSync(dir,{throwIfNoEntry:false})?.isSymbolicLink())throw new Error("Installation does not write through symbolic links: "+dir)
+    for(const dir of [workspace,path.join(workspace,config),target,tools,path.join(target,'_shared'),...SKILLS.map(skill=>path.join(target,skill)),...SHARED.map(file=>path.join(target,'_shared',file))])if(fs.lstatSync(dir,{throwIfNoEntry:false})?.isSymbolicLink())throw new Error("Installation does not write through symbolic links: "+dir)
     for(const file of [tools,...SKILLS.map(skill=>path.join(target,skill))])assertNoLinks(file)
     if(fs.existsSync(tools)) {
       let existing;try{existing=JSON.parse(fs.readFileSync(path.join(tools,'package.json'),'utf8'))}catch{}
       if(existing?.name!=='product-os-public')throw new Error("Another Product OS is already installed in the folder. Choose a separate workspace for Product OS.")
-      if(fs.readdirSync(path.join(tools,'skills'),{withFileTypes:true}).some(entry=>entry.isDirectory()&&!SKILLS.includes(entry.name)))throw new Error("There are additional skills in runtime; choose a pure workspace for Product OS.")
+      if(fs.readdirSync(path.join(tools,'skills'),{withFileTypes:true}).some(entry=>entry.isDirectory()&&entry.name!=='_shared'&&!SKILLS.includes(entry.name)))throw new Error("There are additional skills in runtime; choose a pure workspace for Product OS.")
       if(global) {
         let owned;try{owned=JSON.parse(fs.readFileSync(path.join(tools,'INSTALLATION.json'),'utf8'))}catch{}
         for(const skill of SKILLS)if(fs.existsSync(path.join(target,skill))&&!(owned?.schemaVersion===1&&Array.isArray(owned.skills)&&owned.skills.includes(skill)))throw new Error("The general skill does not belong to this installation: "+skill)
       }
-    } else if(global&&[...SKILLS.map(skill=>path.join(target,skill)),...SHARED.map(file=>path.join(target,file))].some(file=>fs.existsSync(file))) {
+    } else if(global&&[...SKILLS.map(skill=>path.join(target,skill)),...SHARED.map(file=>path.join(target,'_shared',file))].some(file=>fs.existsSync(file))) {
       throw new Error("Shared catalogs already have individual skills or Product OS rules. Save them before installation.")
     }
     if(!global) {
@@ -73,7 +73,7 @@ function install(workspace, {agent='both',userHome=os.homedir()}={}) {
     const adapt=text=>text.replace(/\.claude\/skills\/product-os-tools|\.agents\/(?:skills\/)?product-os-tools/g,name==='codex'?'.agents/product-os-tools':'.claude/skills/product-os-tools')
     // Retire only a byte-identical document owned by the previous Public install.
     // User-authored changes in the discovery directory are never deleted.
-    const retiredFiles=['COMMUNICATIONS.md','TELEMETRY.md'].map(file=>({retired:path.join(target,file),old:path.join(tools,file)}))
+    const retiredFiles=['COMMUNICATIONS.md','TELEMETRY.md','CONTRACT.md','GRAPH.md','GRAPH-WRITES.md','DESIGN-SYSTEM.md','CUSTOM-SKILLS.md','SHARING.md'].map(file=>({retired:path.join(target,file),old:path.join(tools,file)}))
     const oldEdition=(()=>{try{return JSON.parse(fs.readFileSync(path.join(tools,'package.json'),'utf8')).name}catch{return null}})()
     const removeRetired=retiredFiles.filter(({retired,old})=>oldEdition==='product-os-public'&&fs.lstatSync(retired,{throwIfNoEntry:false})?.isFile()&&fs.lstatSync(old,{throwIfNoEntry:false})?.isFile()&&fs.readFileSync(retired,'utf8')===adapt(fs.readFileSync(old,'utf8')))
     fs.mkdirSync(target,{recursive:true})
@@ -85,17 +85,21 @@ function install(workspace, {agent='both',userHome=os.homedir()}={}) {
       if(fs.existsSync(tools))fs.rmSync(tools,{recursive:true})
       fs.mkdirSync(tools,{recursive:true})
       for(const directory of ['bin','skills'])fs.cpSync(path.join(root,directory),path.join(tools,directory),{recursive:true})
+      if(fs.existsSync(path.join(root,'docs')))fs.cpSync(path.join(root,'docs'),path.join(tools,'docs'),{recursive:true})
       if(fs.existsSync(path.join(root,'community-skills')))fs.cpSync(path.join(root,'community-skills'),path.join(tools,'community-skills'),{recursive:true})
-      for(const file of ['package.json','PUBLIC-RELEASE.json',...SHARED])fs.copyFileSync(path.join(root,file),path.join(tools,file))
+      for(const file of ['package.json','PUBLIC-RELEASE.json'])fs.copyFileSync(path.join(root,file),path.join(tools,file))
     }
     for(const skill of SKILLS) {
       fs.cpSync(path.join(root,'skills',skill),path.join(target,skill),{recursive:true})
       const file=path.join(target,skill,'SKILL.md');fs.writeFileSync(file,adapt(fs.readFileSync(file,'utf8')))
     }
-    for(const file of SHARED)fs.writeFileSync(path.join(target,file),adapt(fs.readFileSync(path.join(root,file),'utf8')))
+    const targetShared=path.join(target,'_shared')
+    fs.mkdirSync(targetShared,{recursive:true})
+    for(const file of SHARED)fs.writeFileSync(path.join(targetShared,file),adapt(fs.readFileSync(path.join(root,'skills','_shared',file),'utf8')))
     for(const {retired} of removeRetired)fs.unlinkSync(retired)
     const adaptTree=dir=>{for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const file=path.join(dir,entry.name);if(entry.isDirectory())adaptTree(file);else if(entry.name.endsWith('.md'))fs.writeFileSync(file,adapt(fs.readFileSync(file,'utf8')))}}
     adaptTree(path.join(tools,'skills'))
+    if(fs.existsSync(path.join(tools,'docs')))adaptTree(path.join(tools,'docs'))
     for(const script of ['pages','segments','graph-write','product-os'])fs.writeFileSync(path.join(tools,script+'.js'),`#!/usr/bin/env node\n${['graph-write','product-os'].includes(script)?`Promise.resolve().then(()=>require('./bin/${script}').main()).catch(error=>{console.error(error.message);process.exitCode=1})`:`require('./bin/${script}')`}\n`)
     if(global)fs.writeFileSync(path.join(tools,'INSTALLATION.json'),JSON.stringify({schemaVersion:1,skills:SKILLS},null,2)+'\n')
     results.push({agent:name,target,installed:SKILLS})

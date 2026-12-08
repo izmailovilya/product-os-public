@@ -11,7 +11,7 @@ product workspace. Knowledge and references inform the result; they do not impos
 one style on every product. Preserve context, decisions, actual files and the limits
 of verification.
 
-Read [CONTRACT.md](../CONTRACT.md), [GRAPH-WRITES.md](../GRAPH-WRITES.md), the relevant
+Read [CONTRACT.md](../_shared/CONTRACT.md), [GRAPH-WRITES.md](../_shared/GRAPH-WRITES.md), the relevant
 part of [the workflow](references/workflow.md) and [the output contract](references/artifacts.md).
 
 ## Choose the right starting point

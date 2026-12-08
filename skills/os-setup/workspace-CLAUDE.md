@@ -22,7 +22,7 @@ implementation skills are outside this edition.
 
 ## Custom skills and privacy
 
-When asked to create, add, edit or publish a custom skill, read CUSTOM-SKILLS.md in
+When asked to create, add, edit or publish a custom skill, read `docs/CUSTOM-SKILLS.md` in
 the installed runtime. `skills` commands keep extensions separate from bundled
 skills and preserve them across updates. Do not suggest publishing automatically.
 Prepare a PR only when asked, preserve authorship, and publish only after the
@@ -42,7 +42,7 @@ Product OS templates; respond in the user's requested language.
 
 ## Run and share
 
-When asked to share the console, read SHARING.md in the runtime. Offer public access
+When asked to share the console, read `docs/SHARING.md` in the runtime. Offer public access
 or a password, recommending a password for private data. Respect an existing choice.
 The team receives a read-only snapshot; local preparation does not publish it.
 Request passwords through secure input, never in chat. Review the contents before

@@ -23,14 +23,9 @@
   "files": [
     "bin",
     "skills",
+    "docs",
     "community-skills",
-    "CUSTOM-SKILLS.md",
-    "SHARING.md",
     "CONTRIBUTING.md",
-    "CONTRACT.md",
-    "GRAPH.md",
-    "GRAPH-WRITES.md",
-    "DESIGN-SYSTEM.md",
     "README.md",
     "LICENSE",
     "PUBLIC-RELEASE.json"

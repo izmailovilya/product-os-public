@@ -11,7 +11,7 @@ delegates that choice. With delegated choice, state the question and its rationa
 before starting. Narrow "research everything about the product" to one testable
 question and agree it with the owner.
 
-Follow [CONTRACT.md](../CONTRACT.md) and [GRAPH-WRITES.md](../GRAPH-WRITES.md).
+Follow [CONTRACT.md](../_shared/CONTRACT.md) and [GRAPH-WRITES.md](../_shared/GRAPH-WRITES.md).
 Distinguish primary-source facts, attributed claims, aggregator interpretations and
 your conclusions. Support substantial claims with sources; leave unknowns unknown.
 

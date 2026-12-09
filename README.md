@@ -1,161 +1,124 @@
 # Product OS
 
-Skills and shared product memory for you and your AI agent. Save product context,
-customer segments, competitors and sources as local files, then browse them in a
-visual console or use them in your next conversation with Claude Code or Codex.
+Every new Claude Code or Codex chat starts from scratch: you keep re-explaining your product, customer notes get buried in old threads, and AI blends observed facts with guesses.
 
-**Free, open source, and no subscription. No telemetry.** Product OS does not track
-installations, updates or skill use.
+**Product OS** fixes this with plain local files, 8 focused agent skills, and a local browser console. Your agent saves product context, customer segments, competitors, and original sources in one structured workspace — and reads them back on demand in future chats.
 
-For example, bring notes from customer conversations and ask `product-context` to
-save them with their sources. You can then review the saved context in the console
-and continue discussing it with your agent. Assumptions remain assumptions;
-saving a conversation does not turn it into validated research.
+- **Local-first & private:** everything stays as plain Markdown and JSON files on your machine. No cloud account, no subscription, no telemetry.
+- **Evidence-first:** every claim links back to its source in `sources/` or `reports/`. Assumptions stay marked as hypotheses until real customer evidence backs them up.
+- **Built for Claude Code and Codex:** install once per user, share across as many product folders as you want.
 
-| Skill | Purpose |
-| --- | --- |
-| `os-setup` | Set up a product workspace using the context you already have |
-| `product-context` | Save materials and facts with sources |
-| `product-status` | Review progress and identify a grounded next step |
-| `product-research` | Investigate one question using public sources |
-| `product-segment-hypotheses` | Map potential customers with an independent critique |
-| `product-job-map` | Map customer jobs and the product's contribution and limits |
-| `product-brand-identity` | Develop a brand brief, directions, logo and identity system |
-| `product-reference-library` | Collect sourced examples of how other products solve a problem |
+---
 
-Specialized interview processing, deep market research, content production and
-implementation skills are outside this edition. Your agent's other capabilities
-remain available.
+## Quick start
 
-## Get started
+Requires **Git** and **Node.js 22+**.
 
-You need Git and Node.js 22 or later. Skills run in Claude Code or Codex.
-Browsing the console and saving files do not require an AI connection.
+### 1. Install once
 
-### Install once
-
-Ask your agent to run:
+Run in your terminal (or ask your agent to run it):
 
 ```sh
 npx --yes --package=github:izmailovilya/product-os-public product-os install --agent both
 ```
 
-Skills install in `~/.agents/skills` for Codex and `~/.claude/skills` for Claude Code.
-The runtime lives in `~/.agents/product-os-tools` or
-`~/.claude/skills/product-os-tools`, respectively. You do not need to clone the
-repository. Installation does not create product data in your home directory.
+- Installs skills into `~/.claude/skills` (Claude Code) and `~/.agents/skills` (Codex), plus the CLI/console runtime in `~/.claude/skills/product-os-tools` and `~/.agents/product-os-tools`.
+- Use `--agent claude` or `--agent codex` for a single agent. Re-run the same command to update (your custom skills and product data stay intact).
+- Restart your agent session if the new skills do not show up immediately.
 
-Use `--agent codex` or `--agent claude` to install for one agent. Run the same
-command to update. Custom skills and product data are preserved. If newly installed
-skills do not appear in your current conversation, start a new conversation in
-your product folder.
+### 2. Set up a product folder
 
-### Set up each product
+Open an empty or existing folder for your product in Claude Code or Codex and ask:
 
-Open a separate product folder in your agent and ask:
+> Set up Product OS using the context of our conversation through `os-setup` and show me the console.
 
-> Set up Product OS using the context of our conversation through os-setup and show me the console.
+The agent creates the workspace files, asks only for missing details, and starts the local console on `localhost` (its URL appears in the terminal).
 
-The agent saves the known context, asks for missing information when needed, and
-opens the local console. Its address appears in the terminal. Each product keeps
-its own context and materials; several products can share one installation.
-Repeating setup preserves existing materials and user instructions. The console
-listens on localhost.
+The console has five views: **Product**, **Segments**, **Competitors**, **Job map**, and **Library** (Design board + Reference collections). It defaults to English; set `PRODUCT_OS_LANG=ru` before launching to switch the interface to Russian. Saved user materials always stay in their original language.
 
-The console has five sections: **Product**, **Segments**, **Competitors**,
-**Job map** and **Library**. Research reports are linked from products and
-segments. The local library opens the Design board with the product's identity
-and saved elements. Reference collections have their own tab. To document an existing
-screen, ask your agent to open it, record its observed states and components, and
-add them to Product library → Design with their sources.
-The interface defaults to English. Set `PRODUCT_OS_LANG=ru` before starting
-the local console to use Russian. Saved material keeps its original language.
-Ask your agent to add or update the saved context; the console displays it.
+---
 
-A project-local installation is also supported:
-`product-os install <workspace> --agent both`. The older `setup <workspace>`
-command remains compatible with existing installations. `init <workspace>` creates
-only product data and instructions, without copying skills. To call tools directly,
-use `node <tools>/bin/product-os.js`, where `<tools>` is the absolute runtime path.
-You do not need to add a permanent command to PATH for the skills to work.
+## What you can do (8 bundled skills)
 
-## Add materials and review context
+| Skill | What it does | Example prompt |
+| --- | --- | --- |
+| `os-setup` | Creates a product workspace and passport (`PRODUCT.md`) | *"Set up Product OS here and open the console."* |
+| `product-context` | Saves notes, interviews, screens, and facts with exact source links | *"Save these customer notes through `product-context`."* |
+| `product-status` | Summarizes where you are and recommends one concrete next step | *"Where are we and what should we check next?"* |
+| `product-research` | Investigates one focused question using public sources, noting gaps and counterarguments | *"Research how teams currently handle X and save the sources."* |
+| `product-segment-hypotheses` | Maps customer segments and runs an independent critique | *"Propose customer segments for this product."* |
+| `product-job-map` | Maps customer jobs, alternatives, and where the product fits or stops | *"Build a strategic job map for this product."* |
+| `product-brand-identity` | Develops a brand brief, visual directions, logo, and identity system | *"Create a brand identity brief and directions."* |
+| `product-reference-library` | Collects sourced UI/UX examples of how other products solve a task | *"Collect sourced UI references for onboarding flows."* |
 
-Ask your agent:
+*Note: Specialized bulk interview processing, full market sizing workflows, and content production skills are outside this public edition; your agent's own general capabilities remain available.*
 
-> Save this material through product-context.
+---
 
-Or import a file directly:
+## Workspace layout
 
-```sh
-node <tools>/bin/product-os.js import ../my-product /path/to/notes.md
-node <tools>/bin/product-os.js sources ../my-product
-```
-
-Import preserves the original bytes and avoids duplicate copies of identical
-content. It saves the file and registers its source; analysis is a separate step.
-
-Ask `product-status` where you left off and what to do next. It reads saved context
-without changing the plan or starting research. Ask `product-research` to check one
-specific question and save a report with sources.
-
-Read a registered reference library without an agent:
-
-```sh
-node <tools>/bin/product-os.js references read ../my-product productId=<id> track=onboarding
-```
-
-## Custom skills
-
-Ask your agent to add an existing skill or create one for your task. Custom skills
-are kept separately and survive Product OS updates. Publishing a skill is optional
-and starts only when you ask. You can review the entire contribution package before
-it is sent; authorship is preserved and product data is never published automatically.
-See [Custom skills](docs/CUSTOM-SKILLS.md) and [Contributing](CONTRIBUTING.md).
-
-## Share the console with your team
-
-Ask your agent to share the console. Choose public access or a shared password,
-then review the snapshot before publishing. Colleagues only need a browser;
-your computer can be turned off after deployment. Publish a new snapshot to show
-updates. Original files in `sources/` are excluded by default.
-
-Hosting uses Cloudflare Workers and is subject to its quotas. Password protection
-works without a paid hosting protection feature. See [Sharing](docs/SHARING.md).
-
-## Your data
+Each product lives in its own folder:
 
 ```text
 my-product/
-  PRODUCT.md           product description, goals and constraints
-  AGENTS.md            Codex instructions
-  CLAUDE.md            Claude Code instructions
-  sources/             original materials
-  reports/             sourced notes and reports
-  research-graph.json  structured product memory
-  MOVES.md             chosen actions
-  IDEAS.md             ideas not yet selected
+  PRODUCT.md           Product summary, business goal, constraints
+  AGENTS.md            Workspace rules for Codex
+  CLAUDE.md            Workspace rules for Claude Code
+  sources/             Immutable original materials (notes, transcripts, exports)
+  reports/             Generated analyses and research notes with source links
+  research-graph.json  Structured product memory (edited only via graph-write)
+  MOVES.md             Active next moves and verification checks
+  IDEAS.md             Deferred ideas not yet selected
 ```
 
-The repository contains no real customer research or product workspaces. Product OS
-sends no usage events. Your chosen AI agent processes materials when you ask it to;
-its own access and retention settings apply. Existing materials and quotations stay
-in their original language. Shipped instructions, templates and interface labels
-are in English; you can ask your agent to respond in your preferred language.
+---
 
-## Development checks
+## CLI reference (for agents and power users)
+
+Replace `<tools>` with the installed runtime path (`~/.claude/skills/product-os-tools` or `~/.agents/product-os-tools`):
+
+```sh
+# Open the local console for a product folder
+node <tools>/bin/product-os.js <workspace>
+
+# Initialize product data & agent instructions without copying skills
+node <tools>/bin/product-os.js init <workspace> --agent both
+
+# Install a project-local copy instead of a global user install
+node <tools>/bin/product-os.js install <workspace> --agent both
+
+# Import an original file into sources/ (deduplicates by bytes, preserves exact copy)
+node <tools>/bin/product-os.js import <workspace> /path/to/notes.md
+node <tools>/bin/product-os.js sources <workspace>
+
+# Validate the workspace graph
+node <tools>/bin/product-os.js graph-write <workspace> --check
+
+# Read a registered reference library without launching an agent
+node <tools>/bin/product-os.js references read <workspace> productId=<id> track=onboarding
+```
+
+---
+
+## Custom skills and team sharing
+
+- **Add your own skills:** ask your agent to create or import a custom skill. Custom skills live separately from the 8 bundled skills and survive updates. Publishing back to `community-skills/` is strictly opt-in. See [docs/CUSTOM-SKILLS.md](docs/CUSTOM-SKILLS.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Share a read-only console snapshot:** ask your agent to share the console with teammates. It builds a static snapshot (excluding `sources/` by default) for Cloudflare Workers with optional password protection — your laptop can be turned off once published. See [docs/SHARING.md](docs/SHARING.md).
+
+---
+
+## Privacy, limits, and development
+
+- **No telemetry:** Product OS never sends usage, install, or skill events. When you invoke your AI agent, your agent provider's own privacy and retention settings apply.
+- **Honest status:** saving notes or running web research does not turn a hypothesis into validated demand — the console and skills keep hypotheses, web findings, and real customer evidence distinct.
+- **Release integrity:** `PUBLIC-RELEASE.json` records every shipped file and its SHA-256 checksum.
+
+To run checks locally in this repository:
 
 ```sh
 npm install
 npm test
-npm run test:design-system
+npm run test:design-system   # UI checks use installed Google Chrome
 ```
 
-UI checks use an installed Google Chrome. Development dependencies are not needed
-to run the normal console.
-
-`PUBLIC-RELEASE.json` lists release files and their checksums. Private development
-history is excluded. Future updates have no guaranteed schedule.
-
-MIT licensed. Bundled fonts and libraries retain their own licenses beside the
-files in `bin/console/public/assets/`.
+MIT licensed — see [LICENSE](LICENSE). Bundled fonts and libraries keep their own licenses alongside the files in `bin/console/public/assets/`.

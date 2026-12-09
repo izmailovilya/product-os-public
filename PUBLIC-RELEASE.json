@@ -11,7 +11,7 @@
     "product-segment-hypotheses",
     "product-status"
   ],
-  "sourceDigest": "749e3fa3dd931277fdab8c9e5d9e39430d16c69b700c5e63398b15dc037db45a",
+  "sourceDigest": "92229fbf481fcba5473ee94b3003b85474a0cb56493f99a1864863dde56b7b77",
   "files": [
     {
       "path": ".gitignore",
@@ -175,7 +175,7 @@
     },
     {
       "path": "bin/console/locales/ru/design-system-catalog.js",
-      "sha256": "43a5ea14435272a0039f17a44ec748b5234d21500566dca7c0c807e737ed510e",
+      "sha256": "66b41fbb57916560dffb4798757aa83239ab81c9d877c7c560b04c9d26ed84f0",
       "origin": "public-locale"
     },
     {
@@ -225,7 +225,7 @@
     },
     {
       "path": "bin/console/locales/ru/product-references.js",
-      "sha256": "d31356b0931344ce93a39fa97a21132fe539f8932d39186efb89bb6e96bb1b30",
+      "sha256": "9ae1c3579a217cc61d255e24100a1b00a636c3038d059df2a4aa7ac28e9a8305",
       "origin": "public-locale"
     },
     {
@@ -625,7 +625,7 @@
     },
     {
       "path": "bin/console/public/design-system-catalog.js",
-      "sha256": "d406f99c9b398f464f90cb8724704dcfc540c73e041c6eec42e9e3cecea9a18e",
+      "sha256": "d1b5b7a852e4269c215e9adbd97ba48c1fb467aba682ef33463a5a420a10c676",
       "origin": "toolkit"
     },
     {
@@ -760,7 +760,7 @@
     },
     {
       "path": "bin/console/public/product-references.js",
-      "sha256": "708c70293efa0080d5968c8fd3079a39d181c54b51e73ff713138578aa8f37a2",
+      "sha256": "81c0f0bc58353f28041cdae1c30cb21e38d6d6054e1525b82a3c0e193466b97a",
       "origin": "toolkit"
     },
     {
@@ -1099,11 +1099,6 @@
       "origin": "toolkit"
     },
     {
-      "path": "bin/research/canon.js",
-      "sha256": "bddd38ff623883953bd3b9bc3c03fee0f68bc4df3d1d25041b412aeefbbb3858",
-      "origin": "toolkit"
-    },
-    {
       "path": "bin/research/cli.js",
       "sha256": "75892a2bb26e58edb22eebec798761dafc5358364d759890b8abf14561e61c42",
       "origin": "toolkit"
@@ -1265,8 +1260,8 @@
     },
     {
       "path": "LICENSE",
-      "sha256": "38be2fbf4f1e08c7f483ba2724a643d2de377be71ab4214954fd2324076c7ae7",
-      "origin": "toolkit"
+      "sha256": "f0a46556162fa59b55fc18b145c3e58e499018693fa76b9bd4a0a9c66c1a4e88",
+      "origin": "public-edition"
     },
     {
       "path": "package.json",
@@ -1360,7 +1355,7 @@
     },
     {
       "path": "skills/product-brand-identity/references/workflow.md",
-      "sha256": "5083be23d08d6fb362ffc54afbdb099bed575692a5a5ef9069a86d76b2c7a1b1",
+      "sha256": "65028ed99eb0fdc1b294084412fe4ba9510f18bcddcb6e5f9133a00fe4936980",
       "origin": "toolkit"
     },
     {
@@ -1410,7 +1405,7 @@
     },
     {
       "path": "skills/product-job-map/SKILL.md",
-      "sha256": "5cd88edf2382920c8da0a19370718e6a1d72648dd14b0415ead8371531c1517e",
+      "sha256": "1527059d013e8de7648a51cedc9e99d20147708d2798c5aec69a167a8e605e19",
       "origin": "public-edition"
     },
     {

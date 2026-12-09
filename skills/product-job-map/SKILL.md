@@ -50,8 +50,7 @@ hypothetical customers. Some gaps can remain unknown.
 
 ## Build connected areas
 
-A separate AJTBD canon is not bundled in this edition. State that limitation and
-use the rules below; do not copy another product's private map into the skill.
+Use the rules below; do not copy another product's private map into the skill.
 
 For each area, identify the desired outcome. Check both directions: **"What does
 this help achieve?"** and **"Which actions could produce this outcome?"** Compare

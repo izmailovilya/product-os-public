@@ -49,12 +49,10 @@ The "keep the sign" requirement is a design limitation. Statement “our mark in
 Each assumption with `fatal: true` has `check` - cheap verification protocol with threshold
 (format in artifacts.md); admission without protocol - unfinished brief.
 
-> <sub>**▸ trace.** For audience and task - relevant NMT canon slice by CONTRACT
-(for example communication.md and job-types-and-properties.md). For brand expression -
+> <sub>**▸ trace.** For audience and task, rely on the saved product context under CONTRACT. For brand expression -
 Johnson: six questions and order for a new/existing brand (p. 92–93), three groups
 Research Questions (p. 51), Pre-Design Checklist and Brief Template
-(pp. 170–173); Wheeler: meaning and integrity, architecture and name (pp. 20–24). NMT not
-passed off as a source of logo construction rules. Accurate locators - knowledge.md.</sub>
+(pp. 170–173); Wheeler: meaning and integrity, architecture and name (pp. 20–24). Accurate locators: knowledge.md.</sub>
 
 ## Competitors and environment
 

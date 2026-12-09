@@ -11,7 +11,7 @@
     "product-segment-hypotheses",
     "product-status"
   ],
-  "sourceDigest": "92229fbf481fcba5473ee94b3003b85474a0cb56493f99a1864863dde56b7b77",
+  "sourceDigest": "6fe0b22217e517479a39c2830306441f8377270b1e1a06b5905897f09a53b04a",
   "files": [
     {
       "path": ".gitignore",
@@ -171,11 +171,6 @@
     {
       "path": "bin/console/locales/ru/customer-evidence.js",
       "sha256": "9aff004d997b5f2b9b48306e66eed7e5251f1bf2ff34290c33dc626a68740ca3",
-      "origin": "public-locale"
-    },
-    {
-      "path": "bin/console/locales/ru/design-system-catalog.js",
-      "sha256": "66b41fbb57916560dffb4798757aa83239ab81c9d877c7c560b04c9d26ed84f0",
       "origin": "public-locale"
     },
     {
@@ -349,11 +344,6 @@
       "origin": "toolkit"
     },
     {
-      "path": "bin/console/public/assets/attribution-example.json",
-      "sha256": "ad1452b349f8e928e08f6cb547167681f68f2c4c73ae843127bd52ef3c67c593",
-      "origin": "toolkit"
-    },
-    {
       "path": "bin/console/public/assets/brand/app-icon-16.png",
       "sha256": "e5d33643acbd3cede124fe7dbf9559fbb8b4267113d1c1ab0f994233ae906caa",
       "origin": "toolkit"
@@ -439,11 +429,6 @@
       "origin": "toolkit"
     },
     {
-      "path": "bin/console/public/assets/identity-typography-example.png",
-      "sha256": "9b53842c51b1b09703cea92c303936f1eea0ed10e491c129d32efdf9ddda75e5",
-      "origin": "toolkit"
-    },
-    {
       "path": "bin/console/public/assets/job-flow.css",
       "sha256": "0e23403c52b3db9700da1d7eb914889c5f3fd974f71ae4a384827ffa5eb384cb",
       "origin": "toolkit"
@@ -464,11 +449,6 @@
       "origin": "toolkit"
     },
     {
-      "path": "bin/console/public/assets/search-optimization-example.json",
-      "sha256": "6d9beb62637369852bead459435b7d5b1bb96d8949716f82e66ca491397b0af7",
-      "origin": "toolkit"
-    },
-    {
       "path": "bin/console/public/assets/signal-model.js",
       "sha256": "ae3f689b1a805cef54170b9d7fbc79a6a6b477520329edacb0e52f1824d24c1e",
       "origin": "toolkit"
@@ -476,11 +456,6 @@
     {
       "path": "bin/console/public/assets/signal-navigation.js",
       "sha256": "bbc0c30e3dba66f4ebabcae067778b0b22381b0ce93c1556da19ba1536ee27a6",
-      "origin": "toolkit"
-    },
-    {
-      "path": "bin/console/public/assets/strategic-job-example.json",
-      "sha256": "e962740ee4c4d5cd29e427ed2abe7d83eebcf98a9a48c7eab4156264e49d27d8",
       "origin": "toolkit"
     },
     {
@@ -564,21 +539,6 @@
       "origin": "toolkit"
     },
     {
-      "path": "bin/console/public/chrome.css",
-      "sha256": "f6c8fdcf48d586135cd267f76d840f311c0036df4e6b1fe0bfabd0c35e5d0c06",
-      "origin": "toolkit"
-    },
-    {
-      "path": "bin/console/public/chrome.html",
-      "sha256": "2b11a16e18ed63e34af60d097676c18afe27f72920e6354436cd0f35a3cdf4b9",
-      "origin": "toolkit"
-    },
-    {
-      "path": "bin/console/public/chrome.js",
-      "sha256": "6278b221ef7196753d1937aa208a7e52dadd13c866310f7e2ab032ae578f68a1",
-      "origin": "toolkit"
-    },
-    {
       "path": "bin/console/public/communication-job-graph.js",
       "sha256": "823a2872e44176c531b9e5c92f671c6b3f2f510cea9025a11b92eeafb9946cf2",
       "origin": "toolkit"
@@ -624,18 +584,8 @@
       "origin": "toolkit"
     },
     {
-      "path": "bin/console/public/design-system-catalog.js",
-      "sha256": "d1b5b7a852e4269c215e9adbd97ba48c1fb467aba682ef33463a5a420a10c676",
-      "origin": "toolkit"
-    },
-    {
       "path": "bin/console/public/design-system.css",
       "sha256": "e2b8b544abc56984cc516bb651a46230e499ba6f935b5436e6d2918e2f076d5b",
-      "origin": "toolkit"
-    },
-    {
-      "path": "bin/console/public/design-system.html",
-      "sha256": "e75fe2f6b4d5e642877b1de837a885bc2a78627d0932fb38c4553504b3df918d",
       "origin": "toolkit"
     },
     {
@@ -689,11 +639,6 @@
       "origin": "toolkit"
     },
     {
-      "path": "bin/console/public/identity-example.js",
-      "sha256": "c454591d7f65416e47f9b16131647d10e68d40e11c0755cf60b19ee74a7e918a",
-      "origin": "toolkit"
-    },
-    {
       "path": "bin/console/public/identity-reading.js",
       "sha256": "2ba68d96c959c69ec0c4aa23b5e101006f967efd3b8bc89ed3433cb315416213",
       "origin": "toolkit"
@@ -704,11 +649,6 @@
       "origin": "toolkit"
     },
     {
-      "path": "bin/console/public/job-graph-example.js",
-      "sha256": "c6fb66c939ca17fb908a7aee128e6f1a498c1ccd893bbc5a99e4a9550bb48c00",
-      "origin": "toolkit"
-    },
-    {
       "path": "bin/console/public/landing-panel-context.js",
       "sha256": "614862404f6621e2f3f6ca32f9c48ced00fa921e5a3c22c6f0e874ab714212be",
       "origin": "toolkit"
@@ -716,11 +656,6 @@
     {
       "path": "bin/console/public/product-design-board.js",
       "sha256": "c12a78beabb45cc2bd889de9290fb4d3c9dbf67c82a5e23f519c542a5e61df4c",
-      "origin": "toolkit"
-    },
-    {
-      "path": "bin/console/public/product-element-example.js",
-      "sha256": "ee05afe37b8be234d2f80269d8b0ef0842b5e1d34e9405eed4d316682045aa65",
       "origin": "toolkit"
     },
     {
@@ -760,7 +695,7 @@
     },
     {
       "path": "bin/console/public/product-references.js",
-      "sha256": "81c0f0bc58353f28041cdae1c30cb21e38d6d6054e1525b82a3c0e193466b97a",
+      "sha256": "308b0f6bd0ff61ec2f04766824cd23f2e9b2659ed0ee5e2c60924d11b8fee85d",
       "origin": "toolkit"
     },
     {
@@ -791,11 +726,6 @@
     {
       "path": "bin/console/public/reading-list.js",
       "sha256": "8f5dc7d9c1f390508e0695e1877f63b737e373eb299180e7ad0785b1d2bfc31d",
-      "origin": "toolkit"
-    },
-    {
-      "path": "bin/console/public/reference-example.js",
-      "sha256": "d3a6bdf1edc99f2b362caf867a3406886e5d57f48fd9d21e5b16de8ded81dd37",
       "origin": "toolkit"
     },
     {
@@ -880,7 +810,7 @@
     },
     {
       "path": "bin/console/public/ui-components.js",
-      "sha256": "dc221037038af37fb334e58f9fd3b273cee16d3863bcb293468b34e18e5746d2",
+      "sha256": "2810c4683a987a9714023837a6e90ea8663737d575ba0fe323831c18b427fe0e",
       "origin": "toolkit"
     },
     {
@@ -930,7 +860,7 @@
     },
     {
       "path": "bin/console/server.js",
-      "sha256": "b32cc827527b6eb2a8d3ebdadcd40953d66b38c60921eb7b81a7976bd60480cb",
+      "sha256": "56cfae1037eee2cdcb35cda25800b7ce2c22143ec3a9be504760a9db0f0bcb7b",
       "origin": "toolkit"
     },
     {
@@ -1079,23 +1009,8 @@
       "origin": "toolkit"
     },
     {
-      "path": "bin/research-gates.js",
-      "sha256": "5af60085643b4a2b3ea4bdc18c3fb7a4f90e4632b523df8eb98be9b477954575",
-      "origin": "toolkit"
-    },
-    {
       "path": "bin/research-quality.js",
       "sha256": "3603d8d45bc74954b0de4f92639cad80fc13d55404b7ce8dc8191d2cf90102ba",
-      "origin": "toolkit"
-    },
-    {
-      "path": "bin/research-result.js",
-      "sha256": "e876d588dfb91ab34283a420763fbdcad41a17dd35647498377ecb3725990d54",
-      "origin": "toolkit"
-    },
-    {
-      "path": "bin/research-schemas.js",
-      "sha256": "b8d95d2858b57ff3ca8a78488b731cb853d1c06d610066c0bf155e18255453a0",
       "origin": "toolkit"
     },
     {
@@ -1111,16 +1026,6 @@
     {
       "path": "bin/research/interview-support.js",
       "sha256": "3820b62843a173ff315757fa70742f55da1ac592fd11a2049290a8c8df6ca2e6",
-      "origin": "toolkit"
-    },
-    {
-      "path": "bin/research/migrate.js",
-      "sha256": "abd21c418c4f157ac1c6b8a6fb6e8ced4230d03bcb34004ef1f5a4a887b1f9a0",
-      "origin": "toolkit"
-    },
-    {
-      "path": "bin/research/provenance-plan.js",
-      "sha256": "d5c85811dd86077887fdbbd20a09825546f7f597e665c8c67cc9f065db3011d8",
       "origin": "toolkit"
     },
     {
@@ -1270,7 +1175,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "1f52945029179dcfcf3867dab3b20a054a4a6971bc8eeb6e4fac224ace572058",
+      "sha256": "d2452834add87c8baf92a57a30558cbebe0f96182e1f43b8dc2f87df4abccd76",
       "origin": "public-edition"
     },
     {
@@ -1495,7 +1400,7 @@
     },
     {
       "path": "test/public.test.js",
-      "sha256": "4eea05b877b698299d10b46b3a008ec04687bf1d3ac96936d5424d7156ecfd73",
+      "sha256": "a4996db57955b48f7b3780a6d58ee03e3e7b2e18e7facb5d037eb020ea78a421",
       "origin": "public-edition"
     },
     {

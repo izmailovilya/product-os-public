@@ -791,8 +791,10 @@ async function createConsoleServer(options) {
       }
       if (request.method === 'GET' && staticFiles[url.pathname]) {
         const file = path.join(staticRoot, staticFiles[url.pathname])
+        const resolved = staticFile(file)
+        if (!fs.existsSync(resolved)) return sendJson(response, 404, { error: 'Не найдено.' })
         const type = file.endsWith('.html') ? 'text/html; charset=utf-8' : file.endsWith('.css') ? 'text/css; charset=utf-8' : 'text/javascript; charset=utf-8'
-        let content=fs.readFileSync(staticFile(file), 'utf8')
+        let content=fs.readFileSync(resolved, 'utf8')
         if (staticFiles[url.pathname] === 'index.html') {
           // Use the same product node and naming rule as the final galaxy projection.
           // This reads only shell metadata, without computing research projections.

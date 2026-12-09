@@ -71,7 +71,6 @@ add them to Product library → Design with their sources.
 The interface defaults to English. Set `PRODUCT_OS_LANG=ru` before starting
 the local console to use Russian. Saved material keeps its original language.
 Ask your agent to add or update the saved context; the console displays it.
-BB is not required.
 
 A project-local installation is also supported:
 `product-os install <workspace> --agent both`. The older `setup <workspace>`

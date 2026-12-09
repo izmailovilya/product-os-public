@@ -49,7 +49,8 @@ test('hidden sections read the same workspace while unavailable actions preserve
     assert.match(response.headers.get('content-type'), /application\/json/,route)
   }
   assert.ok(snap.graph.nodes.some(node=>node.type==='product'))
-  for(const file of ['/communications.js','/communications.css','/channel-content.js','/communication-reading.css','/communication-job-graph.js','/atlas-content','/design-system'])assert.equal((await fetch(base+file)).status,200,file)
+  for(const file of ['/communications.js','/communications.css','/channel-content.js','/communication-reading.css','/communication-job-graph.js','/atlas-content'])assert.equal((await fetch(base+file)).status,200,file)
+  for(const devOnly of ['/design-system','/design-system-catalog.js','/chrome'])assert.equal((await fetch(base+devOnly)).status,404,devOnly)
   assert.equal((await fetch(base+'/product-elements.js')).status,200)
   const elements=await(await fetch(base+'/api/product-elements?productId=product')).json()
   assert.equal(elements.state,'unregistered')

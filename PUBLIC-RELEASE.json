@@ -11,7 +11,7 @@
     "product-segment-hypotheses",
     "product-status"
   ],
-  "sourceDigest": "cab3d613e58fd16cb1d5987771d09d905d36c445e181b36d3a5dbc7ff197483f",
+  "sourceDigest": "60c6cddcc0cedfb3c3326e53247b17916eb9ee128298b521d956008a010bc70e",
   "files": [
     {
       "path": ".gitignore",
@@ -1175,7 +1175,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "1e636388d84ac66a4950f81de56139df8116c5d7d5564051dcbb33e14d4c8400",
+      "sha256": "f500e894d3e7a2ea329faf8774bd12f469f77d557663c915264657d64a76a606",
       "origin": "public-edition"
     },
     {

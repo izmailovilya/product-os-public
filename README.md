@@ -1,12 +1,12 @@
 # Product OS
 
-Every new Claude Code or Codex chat starts from scratch: you keep re-explaining your product, customer notes get buried in old threads, and AI blends observed facts with guesses.
+Every new AI agent session starts from scratch: you keep re-explaining your product, customer notes get buried in old chats, and models blend observed facts with guesses.
 
 **Product OS** fixes this with plain local files, 8 focused agent skills, and a local browser console. Your agent saves product context, customer segments, competitors, and original sources in one structured workspace — and reads them back on demand in future chats.
 
 - **Local-first & private:** everything stays as plain Markdown and JSON files on your machine. No cloud account, no subscription, no telemetry.
 - **Evidence-first:** every claim links back to its source in `sources/` or `reports/`. Assumptions stay marked as hypotheses until real customer evidence backs them up.
-- **Built for Claude Code and Codex:** install once per user, share across as many product folders as you want.
+- **Works with any agent or model:** uses standard `SKILL.md` skills, `AGENTS.md` / `CLAUDE.md` workspace rules, and a plain Node.js CLI — works with Claude Code, Codex, Cursor, Windsurf, or any other agent/model that can read files and run shell commands. Install once, share across as many product folders as you want.
 
 ---
 
@@ -22,13 +22,13 @@ Run in your terminal (or ask your agent to run it):
 npx --yes --package=github:izmailovilya/product-os-public product-os install --agent both
 ```
 
-- Installs skills into `~/.claude/skills` (Claude Code) and `~/.agents/skills` (Codex), plus the CLI/console runtime in `~/.claude/skills/product-os-tools` and `~/.agents/product-os-tools`.
-- Use `--agent claude` or `--agent codex` for a single agent. Re-run the same command to update (your custom skills and product data stay intact).
+- Installs standard Agent Skills into `~/.agents/skills` (used by Codex and most AI coding agents) and `~/.claude/skills` (Claude Code), plus the CLI/console runtime in `~/.agents/product-os-tools` and `~/.claude/skills/product-os-tools`.
+- Use `--agent codex` or `--agent claude` for a single target; for any other agent, point it at `~/.agents/skills` or use a project-local install (`product-os install <workspace>`). Re-run the same command to update (your custom skills and product data stay intact).
 - Restart your agent session if the new skills do not show up immediately.
 
 ### 2. Set up a product folder
 
-Open an empty or existing folder for your product in Claude Code or Codex and ask:
+Open an empty or existing folder for your product in your AI agent and ask:
 
 > Set up Product OS using the context of our conversation through `os-setup` and show me the console.
 
@@ -62,7 +62,7 @@ Each product lives in its own folder:
 ```text
 my-product/
   PRODUCT.md           Product summary, business goal, constraints
-  AGENTS.md            Workspace rules for Codex
+  AGENTS.md            Workspace rules for AI agents (standard AGENTS.md)
   CLAUDE.md            Workspace rules for Claude Code
   sources/             Immutable original materials (notes, transcripts, exports)
   reports/             Generated analyses and research notes with source links
@@ -75,7 +75,7 @@ my-product/
 
 ## CLI reference (for agents and power users)
 
-Replace `<tools>` with the installed runtime path (`~/.claude/skills/product-os-tools` or `~/.agents/product-os-tools`):
+Replace `<tools>` with the installed runtime path (`~/.agents/product-os-tools` or `~/.claude/skills/product-os-tools`):
 
 ```sh
 # Open the local console for a product folder
